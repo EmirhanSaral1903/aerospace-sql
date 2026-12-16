@@ -43,10 +43,15 @@ python scripts/build_db.py
 | [OpenFlights](https://github.com/jpatokal/openflights) | havalimanı, havayolu, rota, uçak tipi, ülke | `airport`, `operator`, `route`, `aircraft_type`, `country` |
 | [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
 
-Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma.
+| [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
+
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi.
 
 Notlar:
-- SATCAT roket ve fırlatma sonucu içermez; bu yüzden `launch.rocket_id` boş, `outcome` `unknown`. `rocket` tablosu ve `flight` tablosu henüz boş.
+- Fırlatmalar SATCAT'tan gelir, GCAT ile uluslararası fırlatma kodu (`1975-080`) üzerinden eşleşir. 7.012 fırlatmanın 6.645'i eşleşti; kalan 367'si (çoğunlukla 1957-62 arası Yunan harfli kodlar) `rocket_id` boş, `outcome = 'unknown'` kalır.
+- Fırlatma sonucu yanlıdır: yalnızca kataloglanmış bir yükü olan fırlatmalar vardır, yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur. Bu yüzden roket başarı oranları gerçeğinden yüksek çıkar.
+- `reusable` yalnızca Falcon 9, Falcon Heavy ve Starship için 1; `leo_payload_kg` boş.
+- `flight` tablosu henüz boş.
 - Uydu sahibi Celestrak'ın kısa kodudur (`US`, `CIS`, `PRC`...), `operator.name` olarak saklanır.
 - Yörünge sınıfı (`LEO`, `GEO`...) apogee/perigee/eğimden türetilmiştir.
 
@@ -56,7 +61,8 @@ Notlar:
 - [x] Örnek veri ve ilk sorgular
 - [x] OpenFlights verisini yükleme (havalimanı, hava yolu, rota)
 - [x] Celestrak SATCAT verisini yükleme (fırlatma, uydu)
-- [ ] Roket verisi ve fırlatma sonuçları (Launch Library / McDowell kataloğu)
+- [x] Roket verisi ve fırlatma sonuçları (McDowell GCAT)
+- [ ] Uçuş verisi (`flight`) ve gecikme analizi
 - [ ] Uçuş gecikme analizi
 - [ ] Fırlatma başarı oranı analizi
 - [ ] View, index ve trigger'lar

@@ -135,7 +135,58 @@ def load_space(conn, country_ids):
         )
 
 
+REUSABLE = {"Falcon 9", "Falcon Heavy", "Starship"}
+
+
+def _read_gcat(name):
+    header = None
+    with open(RAW / name, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#Launch_Tag"):
+                header = line[1:].rstrip("\n").split("\t")
+            elif header and not line.startswith("#"):
+                yield dict(zip(header, (x.strip() for x in line.rstrip("\n").split("\t"))))
+
+
+def load_rockets(conn):
+    """McDowell GCAT launch.tsv: roket, kurum ve sonuç bilgisini mevcut fırlatmalara işler."""
+    rockets, agencies = {}, {}
+    matched = 0
+    for r in _read_gcat("launch.tsv"):
+        code = r["LaunchCode"]
+        if not code.startswith("O"):                 # yalnızca yörüngeye yönelik fırlatmalar
+            continue
+        row = conn.execute("SELECT launch_id FROM launch WHERE designator = ?",
+                           (r["Launch_Tag"],)).fetchone()
+        if not row:
+            continue
+
+        agency = r["Agency"]
+        if agency not in agencies:
+            conn.execute("INSERT OR IGNORE INTO operator (name, type) VALUES (?, 'company')", (agency,))
+            agencies[agency] = conn.execute(
+                "SELECT operator_id FROM operator WHERE name=? AND type='company'", (agency,)
+            ).fetchone()[0]
+
+        lv = r["LV_Type"]
+        if lv not in rockets:
+            conn.execute("INSERT OR IGNORE INTO rocket (name, operator_id, reusable) VALUES (?,?,?)",
+                         (lv, agencies[agency], int(lv in REUSABLE)))
+            rockets[lv] = conn.execute("SELECT rocket_id FROM rocket WHERE name=?", (lv,)).fetchone()[0]
+
+        outcome = "success" if code.startswith("OS") else "failure" if code.startswith("OF") else "unknown"
+        mission = None if r["Mission"] in ("-", "") else r["Mission"]
+        conn.execute(
+            "UPDATE launch SET rocket_id=?, outcome=?, mission_name=? WHERE launch_id=?",
+            (rockets[lv], outcome, mission, row[0]),
+        )
+        matched += 1
+    print(f"  roketle eşleşen fırlatma: {matched}")
+
+
 def load_all(conn):
     country_by_name, country_ids = load_countries(conn)
     load_aviation(conn, country_by_name)
     load_space(conn, country_ids)
+    if (RAW / "launch.tsv").exists():
+        load_rockets(conn)
