@@ -30,17 +30,33 @@ aerospace-sql/
 ## Kurulum
 
 ```powershell
+python scripts/download_data.py
 python scripts/build_db.py
 ```
 
-Bu komut `aerospace.db` dosyasını oluşturur, şemayı kurar ve örnek veriyi yükler.
+İlk komut ham veriyi `data/raw` altına indirir, ikincisi `aerospace.db` dosyasını kurup gerçek veriyi yükler. `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır.
+
+## Veri kaynakları
+
+| Kaynak | İçerik | Tablolar |
+|---|---|---|
+| [OpenFlights](https://github.com/jpatokal/openflights) | havalimanı, havayolu, rota, uçak tipi, ülke | `airport`, `operator`, `route`, `aircraft_type`, `country` |
+| [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
+
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma.
+
+Notlar:
+- SATCAT roket ve fırlatma sonucu içermez; bu yüzden `launch.rocket_id` boş, `outcome` `unknown`. `rocket` tablosu ve `flight` tablosu henüz boş.
+- Uydu sahibi Celestrak'ın kısa kodudur (`US`, `CIS`, `PRC`...), `operator.name` olarak saklanır.
+- Yörünge sınıfı (`LEO`, `GEO`...) apogee/perigee/eğimden türetilmiştir.
 
 ## Yol haritası
 
 - [x] Şema tasarımı
 - [x] Örnek veri ve ilk sorgular
-- [ ] OpenFlights verisini yükleme (havalimanı, hava yolu, rota)
-- [ ] Space Devs / Celestrak verisini yükleme (fırlatma, uydu)
+- [x] OpenFlights verisini yükleme (havalimanı, hava yolu, rota)
+- [x] Celestrak SATCAT verisini yükleme (fırlatma, uydu)
+- [ ] Roket verisi ve fırlatma sonuçları (Launch Library / McDowell kataloğu)
 - [ ] Uçuş gecikme analizi
 - [ ] Fırlatma başarı oranı analizi
 - [ ] View, index ve trigger'lar

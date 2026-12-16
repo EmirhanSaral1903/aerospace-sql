@@ -1,0 +1,22 @@
+"""Ham veri dosyalarını data/raw altına indirir."""
+import urllib.request
+from pathlib import Path
+
+RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
+OPENFLIGHTS = "https://raw.githubusercontent.com/jpatokal/openflights/master/data/"
+
+FILES = {f"{n}.dat": OPENFLIGHTS + f"{n}.dat"
+         for n in ("airports", "airlines", "routes", "planes", "countries")}
+FILES["satcat.csv"] = "https://celestrak.org/pub/satcat.csv"
+
+
+def main() -> None:
+    RAW.mkdir(parents=True, exist_ok=True)
+    for name, url in FILES.items():
+        print(f"indiriliyor: {name}")
+        urllib.request.urlretrieve(url, RAW / name)
+    print("Tamam.")
+
+
+if __name__ == "__main__":
+    main()

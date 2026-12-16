@@ -82,11 +82,12 @@ CREATE TABLE rocket (
 
 CREATE TABLE launch (
     launch_id      INTEGER PRIMARY KEY,
-    rocket_id      INTEGER NOT NULL REFERENCES rocket(rocket_id),
+    rocket_id      INTEGER REFERENCES rocket(rocket_id),   -- SATCAT roketi içermez, NULL olabilir
     launch_site_id INTEGER NOT NULL REFERENCES launch_site(launch_site_id),
     launch_date    TEXT NOT NULL,   -- ISO 8601
+    designator     TEXT UNIQUE,     -- uluslararası fırlatma kodu, örn. 1957-001
     mission_name   TEXT,
-    outcome        TEXT NOT NULL CHECK (outcome IN ('success', 'failure', 'partial'))
+    outcome        TEXT NOT NULL CHECK (outcome IN ('success', 'failure', 'partial', 'unknown'))
 );
 
 CREATE TABLE satellite (

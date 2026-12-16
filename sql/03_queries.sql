@@ -51,3 +51,49 @@ FROM reach
 JOIN airport a ON a.airport_id = reach.airport_id
 GROUP BY a.airport_id
 ORDER BY min_hops, a.iata_code;
+
+-- ======================= Gerçek veri sorguları =======================
+
+-- 6) En çok rotası olan 10 havalimanı (kalkış)
+SELECT a.iata_code, a.name, c.name AS country, COUNT(*) AS routes_out
+FROM route r
+JOIN airport a ON a.airport_id = r.origin_id
+LEFT JOIN country c ON c.country_id = a.country_id
+GROUP BY a.airport_id
+ORDER BY routes_out DESC
+LIMIT 10;
+
+-- 7) Türkiye'den kalkan rotaların en yoğun havayolları
+SELECT o.name AS airline, COUNT(*) AS routes
+FROM route r
+JOIN airport a  ON a.airport_id = r.origin_id
+JOIN country c  ON c.country_id = a.country_id AND c.iso_code = 'TR'
+JOIN operator o ON o.operator_id = r.operator_id
+GROUP BY o.operator_id
+ORDER BY routes DESC
+LIMIT 10;
+
+-- 8) Yıllara göre uydu fırlatma sayısı (son 10 yıl)
+SELECT strftime('%Y', l.launch_date) AS year,
+       COUNT(DISTINCT l.launch_id) AS launches,
+       COUNT(s.satellite_id)       AS satellites
+FROM launch l
+LEFT JOIN satellite s ON s.launch_id = l.launch_id
+GROUP BY year
+ORDER BY year DESC
+LIMIT 10;
+
+-- 9) Yörünge sınıfına göre uydu dağılımı
+SELECT orbit_class, COUNT(*) AS satellites
+FROM satellite
+GROUP BY orbit_class
+ORDER BY satellites DESC;
+
+-- 10) Uydu sayısına göre ilk 10 sahip/operatör
+SELECT o.name AS owner_code, COUNT(*) AS satellites
+FROM satellite s
+JOIN operator o ON o.operator_id = s.operator_id
+WHERE o.type = 'company'
+GROUP BY o.operator_id
+ORDER BY satellites DESC
+LIMIT 10;
