@@ -1,0 +1,110 @@
+PRAGMA foreign_keys = ON;
+
+-- Ortak boyut tabloları -------------------------------------------------
+
+CREATE TABLE country (
+    country_id   INTEGER PRIMARY KEY,
+    iso_code     TEXT NOT NULL UNIQUE CHECK (length(iso_code) = 2),
+    name         TEXT NOT NULL
+);
+
+-- Havayolu, uzay ajansı veya şirket
+CREATE TABLE operator (
+    operator_id  INTEGER PRIMARY KEY,
+    name         TEXT NOT NULL,
+    type         TEXT NOT NULL CHECK (type IN ('airline', 'space_agency', 'company', 'military')),
+    country_id   INTEGER REFERENCES country(country_id),
+    UNIQUE (name, type)
+);
+
+-- Havacılık -------------------------------------------------------------
+
+CREATE TABLE airport (
+    airport_id   INTEGER PRIMARY KEY,
+    iata_code    TEXT UNIQUE,
+    icao_code    TEXT UNIQUE,
+    name         TEXT NOT NULL,
+    city         TEXT,
+    country_id   INTEGER REFERENCES country(country_id),
+    latitude     REAL CHECK (latitude  BETWEEN -90  AND 90),
+    longitude    REAL CHECK (longitude BETWEEN -180 AND 180),
+    elevation_m  REAL
+);
+
+CREATE TABLE aircraft_type (
+    aircraft_type_id INTEGER PRIMARY KEY,
+    manufacturer     TEXT NOT NULL,
+    model            TEXT NOT NULL,
+    seats            INTEGER CHECK (seats > 0),
+    range_km         INTEGER CHECK (range_km > 0),
+    UNIQUE (manufacturer, model)
+);
+
+CREATE TABLE route (
+    route_id        INTEGER PRIMARY KEY,
+    operator_id     INTEGER NOT NULL REFERENCES operator(operator_id),
+    origin_id       INTEGER NOT NULL REFERENCES airport(airport_id),
+    destination_id  INTEGER NOT NULL REFERENCES airport(airport_id),
+    CHECK (origin_id <> destination_id),
+    UNIQUE (operator_id, origin_id, destination_id)
+);
+
+CREATE TABLE flight (
+    flight_id        INTEGER PRIMARY KEY,
+    route_id         INTEGER NOT NULL REFERENCES route(route_id),
+    aircraft_type_id INTEGER REFERENCES aircraft_type(aircraft_type_id),
+    flight_number    TEXT NOT NULL,
+    scheduled_dep    TEXT NOT NULL,   -- ISO 8601
+    scheduled_arr    TEXT NOT NULL,
+    actual_dep       TEXT,
+    actual_arr       TEXT,
+    status           TEXT NOT NULL DEFAULT 'scheduled'
+                     CHECK (status IN ('scheduled', 'departed', 'landed', 'cancelled', 'diverted'))
+);
+
+-- Uzay ------------------------------------------------------------------
+
+CREATE TABLE launch_site (
+    launch_site_id INTEGER PRIMARY KEY,
+    name           TEXT NOT NULL UNIQUE,
+    country_id     INTEGER REFERENCES country(country_id),
+    latitude       REAL CHECK (latitude  BETWEEN -90  AND 90),
+    longitude      REAL CHECK (longitude BETWEEN -180 AND 180)
+);
+
+CREATE TABLE rocket (
+    rocket_id        INTEGER PRIMARY KEY,
+    name             TEXT NOT NULL UNIQUE,
+    operator_id      INTEGER REFERENCES operator(operator_id),
+    leo_payload_kg   INTEGER CHECK (leo_payload_kg > 0),
+    reusable         INTEGER NOT NULL DEFAULT 0 CHECK (reusable IN (0, 1))
+);
+
+CREATE TABLE launch (
+    launch_id      INTEGER PRIMARY KEY,
+    rocket_id      INTEGER NOT NULL REFERENCES rocket(rocket_id),
+    launch_site_id INTEGER NOT NULL REFERENCES launch_site(launch_site_id),
+    launch_date    TEXT NOT NULL,   -- ISO 8601
+    mission_name   TEXT,
+    outcome        TEXT NOT NULL CHECK (outcome IN ('success', 'failure', 'partial'))
+);
+
+CREATE TABLE satellite (
+    satellite_id  INTEGER PRIMARY KEY,
+    norad_id      INTEGER UNIQUE,
+    name          TEXT NOT NULL,
+    operator_id   INTEGER REFERENCES operator(operator_id),
+    launch_id     INTEGER REFERENCES launch(launch_id),
+    orbit_class   TEXT CHECK (orbit_class IN ('LEO', 'MEO', 'GEO', 'HEO', 'SSO', 'other')),
+    purpose       TEXT
+);
+
+-- İndeksler -------------------------------------------------------------
+
+CREATE INDEX idx_flight_route   ON flight(route_id);
+CREATE INDEX idx_flight_dep     ON flight(scheduled_dep);
+CREATE INDEX idx_route_origin   ON route(origin_id);
+CREATE INDEX idx_route_dest     ON route(destination_id);
+CREATE INDEX idx_launch_date    ON launch(launch_date);
+CREATE INDEX idx_launch_rocket  ON launch(rocket_id);
+CREATE INDEX idx_sat_launch     ON satellite(launch_id);
