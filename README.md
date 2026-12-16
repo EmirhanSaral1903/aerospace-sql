@@ -42,7 +42,6 @@ python scripts/build_db.py
 |---|---|---|
 | [OpenFlights](https://github.com/jpatokal/openflights) | havalimanı, havayolu, rota, uçak tipi, ülke | `airport`, `operator`, `route`, `aircraft_type`, `country` |
 | [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
-
 | [nycflights13](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) | 2013'te New York (JFK, LGA, EWR) çıkışlı 336.776 uçuş | `flight`, `route` |
 | [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
 
@@ -66,7 +65,6 @@ Notlar:
 - [x] Celestrak SATCAT verisini yükleme (fırlatma, uydu)
 - [x] Roket verisi ve fırlatma sonuçları (McDowell GCAT)
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
-- [ ] Uçuş gecikme analizi
 - [ ] Fırlatma başarı oranı analizi
 - [ ] View, index ve trigger'lar
 - [ ] Uçak tipi eşleşmesi (`tailnum`) ve hava durumu etkisi
