@@ -12,6 +12,7 @@ CREATE TABLE country (
 CREATE TABLE operator (
     operator_id  INTEGER PRIMARY KEY,
     name         TEXT NOT NULL,
+    iata_code    TEXT,   -- yalnızca havayolları için
     type         TEXT NOT NULL CHECK (type IN ('airline', 'space_agency', 'company', 'military')),
     country_id   INTEGER REFERENCES country(country_id),
     UNIQUE (name, type)

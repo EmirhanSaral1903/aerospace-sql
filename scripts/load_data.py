@@ -6,6 +6,7 @@ Kaynaklar:
 """
 import csv
 import sqlite3
+from datetime import datetime, timedelta
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
@@ -54,7 +55,13 @@ def load_aviation(conn, country_by_name):
         aid, name = int(r[0]), r[1]
         if aid < 0 or name in ("Unknown", "Private flight"):
             continue
-        conn.execute("INSERT OR IGNORE INTO operator (name, type) VALUES (?, 'airline')", (name,))
+        iata = _none(r[3])
+        iata = iata if iata and len(iata) == 2 and r[7] == "Y" else None   # yalnızca aktif havayolları
+        conn.execute("INSERT OR IGNORE INTO operator (name, type, iata_code) VALUES (?, 'airline', ?)",
+                     (name, iata))
+        if iata:   # aynı adlı eski kayıt önce eklendiyse IATA kodunu tamamla
+            conn.execute("UPDATE operator SET iata_code=? WHERE name=? AND type='airline' "
+                         "AND iata_code IS NULL", (iata, name))
         op_by_airline[aid] = conn.execute(
             "SELECT operator_id FROM operator WHERE name=? AND type='airline'", (name,)
         ).fetchone()[0]
@@ -184,9 +191,71 @@ def load_rockets(conn):
     print(f"  roketle eşleşen fırlatma: {matched}")
 
 
+def _ts(date, hhmm, delay_min=0):
+    """Tarih + hhmm (örn. 517 -> 05:17) + gecikme dakikası -> ISO 8601 (yerel saat)."""
+    hhmm = int(hhmm) % 2400
+    base = datetime(date.year, date.month, date.day, hhmm // 100, hhmm % 100)
+    return (base + timedelta(minutes=delay_min)).strftime("%Y-%m-%dT%H:%M")
+
+
+def load_flights(conn):
+    """nycflights13 (2013, New York çıkışlı): flight tablosunu ve eksik rotaları doldurur.
+
+    Saatler yerel saattir. Varış planı, kalkıştan önce görünürse ertesi güne alınır.
+    """
+    airport = dict(conn.execute("SELECT iata_code, airport_id FROM airport WHERE iata_code IS NOT NULL"))
+    airline = {}
+    for iata, op_id in conn.execute(
+        "SELECT iata_code, operator_id FROM operator WHERE iata_code IS NOT NULL ORDER BY operator_id DESC"
+    ):
+        airline[iata] = op_id                   # DESC sıra: aynı kodda en küçük id kazanır
+    routes = {(o, a, b): r for r, o, a, b in conn.execute(
+        "SELECT route_id, operator_id, origin_id, destination_id FROM route")}
+
+    loaded = skipped = 0
+    with open(RAW / "flights.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            op, org, dst = airline.get(r["carrier"]), airport.get(r["origin"]), airport.get(r["dest"])
+            if not (op and org and dst):
+                skipped += 1
+                continue
+            key = (op, org, dst)
+            if key not in routes:
+                routes[key] = conn.execute(
+                    "INSERT INTO route (operator_id, origin_id, destination_id) VALUES (?,?,?)", key
+                ).lastrowid
+
+            day = datetime(int(r["year"]), int(r["month"]), int(r["day"]))
+            sched_dep = _ts(day, r["sched_dep_time"])
+            sched_arr_dt = datetime.strptime(_ts(day, r["sched_arr_time"]), "%Y-%m-%dT%H:%M")
+            if sched_arr_dt.strftime("%Y-%m-%dT%H:%M") <= sched_dep:
+                sched_arr_dt += timedelta(days=1)
+            sched_arr = sched_arr_dt.strftime("%Y-%m-%dT%H:%M")
+
+            if r["dep_time"] in ("NA", "") or r["dep_delay"] in ("NA", ""):
+                status, act_dep, act_arr = "cancelled", None, None
+            else:
+                act_dep = _ts(day, r["sched_dep_time"], int(r["dep_delay"]))
+                if r["arr_time"] in ("NA", "") or r["arr_delay"] in ("NA", ""):
+                    status, act_arr = "diverted", None
+                else:
+                    status = "landed"
+                    act_arr = (sched_arr_dt + timedelta(minutes=int(r["arr_delay"]))).strftime("%Y-%m-%dT%H:%M")
+
+            conn.execute(
+                "INSERT INTO flight (route_id, flight_number, scheduled_dep, scheduled_arr, "
+                "actual_dep, actual_arr, status) VALUES (?,?,?,?,?,?,?)",
+                (routes[key], f"{r['carrier']}{r['flight']}", sched_dep, sched_arr, act_dep, act_arr, status),
+            )
+            loaded += 1
+    print(f"  uçuş yüklendi: {loaded}, havalimanı/havayolu eşleşmediği için atlanan: {skipped}")
+
+
 def load_all(conn):
     country_by_name, country_ids = load_countries(conn)
     load_aviation(conn, country_by_name)
     load_space(conn, country_ids)
     if (RAW / "launch.tsv").exists():
         load_rockets(conn)
+    if (RAW / "flights.csv").exists():
+        load_flights(conn)

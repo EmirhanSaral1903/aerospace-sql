@@ -97,3 +97,47 @@ WHERE o.type = 'company'
 GROUP BY o.operator_id
 ORDER BY satellites DESC
 LIMIT 10;
+
+-- ======================= Uçuş gecikme analizi (nycflights13, 2013) =======================
+
+-- 11) Havayolu bazında uçuş sayısı, iptal oranı ve ortalama kalkış gecikmesi
+SELECT o.name AS airline,
+       COUNT(*) AS flights,
+       ROUND(100.0 * SUM(f.status = 'cancelled') / COUNT(*), 1) AS cancelled_pct,
+       ROUND(AVG((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440), 1) AS avg_dep_delay_min
+FROM flight f
+JOIN route r    ON r.route_id = f.route_id
+JOIN operator o ON o.operator_id = r.operator_id
+GROUP BY o.operator_id
+HAVING flights > 1000
+ORDER BY avg_dep_delay_min DESC;
+
+-- 12) Aya göre ortalama kalkış gecikmesi
+SELECT strftime('%m', f.scheduled_dep) AS month,
+       COUNT(*) AS flights,
+       ROUND(AVG((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440), 1) AS avg_dep_delay_min
+FROM flight f
+WHERE f.actual_dep IS NOT NULL
+GROUP BY month
+ORDER BY month;
+
+-- 13) Günün saatine göre 15 dakikadan fazla geciken uçuşların oranı
+SELECT CAST(strftime('%H', scheduled_dep) AS INTEGER) AS hour,
+       COUNT(*) AS flights,
+       ROUND(100.0 * SUM((julianday(actual_dep) - julianday(scheduled_dep)) * 1440 > 15) / COUNT(*), 1) AS delayed_pct
+FROM flight
+WHERE actual_dep IS NOT NULL
+GROUP BY hour
+ORDER BY hour;
+
+-- 14) New York havalimanlarından en yoğun 10 rota ve rota başına ortalama varış gecikmesi
+SELECT oa.iata_code AS origin, da.iata_code AS dest, COUNT(*) AS flights,
+       ROUND(AVG((julianday(f.actual_arr) - julianday(f.scheduled_arr)) * 1440), 1) AS avg_arr_delay_min
+FROM flight f
+JOIN route r    ON r.route_id = f.route_id
+JOIN airport oa ON oa.airport_id = r.origin_id
+JOIN airport da ON da.airport_id = r.destination_id
+WHERE f.actual_arr IS NOT NULL
+GROUP BY r.origin_id, r.destination_id
+ORDER BY flights DESC
+LIMIT 10;

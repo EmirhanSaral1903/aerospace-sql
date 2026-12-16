@@ -9,7 +9,8 @@ FILES = {f"{n}.dat": OPENFLIGHTS + f"{n}.dat"
          for n in ("airports", "airlines", "routes", "planes", "countries")}
 FILES["satcat.csv"] = "https://celestrak.org/pub/satcat.csv"
 # McDowell GCAT, 13,8 MB, sunucu yavaş: birkaç dakika sürebilir
-FILES["launch.tsv"] = "https://planet4589.org/space/gcat/tsv/launch/launch.tsv"
+FILES["flights.csv"] = "https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv"  # 33 MB
+FILES["launch.tsv"] ="https://planet4589.org/space/gcat/tsv/launch/launch.tsv"
 
 
 def main() -> None:

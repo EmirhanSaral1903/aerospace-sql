@@ -43,15 +43,18 @@ python scripts/build_db.py
 | [OpenFlights](https://github.com/jpatokal/openflights) | havalimanı, havayolu, rota, uçak tipi, ülke | `airport`, `operator`, `route`, `aircraft_type`, `country` |
 | [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
 
+| [nycflights13](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) | 2013'te New York (JFK, LGA, EWR) çıkışlı 336.776 uçuş | `flight`, `route` |
 | [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
 
-Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi.
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 336 bin uçuş.
 
 Notlar:
 - Fırlatmalar SATCAT'tan gelir, GCAT ile uluslararası fırlatma kodu (`1975-080`) üzerinden eşleşir. 7.012 fırlatmanın 6.645'i eşleşti; kalan 367'si (çoğunlukla 1957-62 arası Yunan harfli kodlar) `rocket_id` boş, `outcome = 'unknown'` kalır.
 - Fırlatma sonucu yanlıdır: yalnızca kataloglanmış bir yükü olan fırlatmalar vardır, yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur. Bu yüzden roket başarı oranları gerçeğinden yüksek çıkar.
 - `reusable` yalnızca Falcon 9, Falcon Heavy ve Starship için 1; `leo_payload_kg` boş.
-- `flight` tablosu henüz boş.
+- `flight` yalnızca 2013 yılı New York çıkışlı uçuşları kapsar. Saatler yerel saattir; planlanan varış, kalkıştan önce görünürse ertesi güne alınır. Gerçek saatler plan + gecikme dakikasından hesaplanır. İptal: `cancelled`, kalkıp varışı kayıtlı olmayan: `diverted`.
+- Havayolu eşleşmesi IATA koduyla yapılır (`operator.iata_code`, yalnızca OpenFlights'ta aktif işaretli olanlar). İsimler OpenFlights'tan gelir: `EV` "Atlantic Southeast Airlines", `9E` "Pinnacle Airlines" görünür (2013'te ExpressJet ve Endeavor Air'e karşılık gelir).
+- `flight.aircraft_type_id` boş.
 - Uydu sahibi Celestrak'ın kısa kodudur (`US`, `CIS`, `PRC`...), `operator.name` olarak saklanır.
 - Yörünge sınıfı (`LEO`, `GEO`...) apogee/perigee/eğimden türetilmiştir.
 
@@ -62,7 +65,8 @@ Notlar:
 - [x] OpenFlights verisini yükleme (havalimanı, hava yolu, rota)
 - [x] Celestrak SATCAT verisini yükleme (fırlatma, uydu)
 - [x] Roket verisi ve fırlatma sonuçları (McDowell GCAT)
-- [ ] Uçuş verisi (`flight`) ve gecikme analizi
+- [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
 - [ ] Uçuş gecikme analizi
 - [ ] Fırlatma başarı oranı analizi
 - [ ] View, index ve trigger'lar
+- [ ] Uçak tipi eşleşmesi (`tailnum`) ve hava durumu etkisi
