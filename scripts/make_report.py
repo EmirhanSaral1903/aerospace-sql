@@ -96,6 +96,50 @@ def hbar(title, subtitle, rows, value_fmt, ref=None, desc=""):
     return frame(plot_bottom + bottom, title, subtitle, body, desc or title)
 
 
+SERIES2 = "#f47230"   # kategorik slot 2 (turuncu); slot 1 ile bitişik çift doğrulanmış
+
+
+def hbar_grouped(title, subtitle, rows, series, value_fmt, desc=""):
+    """Gruplu yatay çubuk: rows = [(etiket, [değer_1, değer_2])], series = [(ad, renk), (ad, renk)]."""
+    bar_h, gap, group_gap, top, bottom = 12, 2, 14, 94, 40
+    pitch = 2 * bar_h + gap + group_gap
+    n = len(rows)
+    label_w = max(len(l) for l, _ in rows) * 6.6 + 8
+    x0, x1 = 16 + label_w, W - 70
+    ticks, vmax = nice_ticks(max(v for _, vs in rows for v in vs))
+    sx = lambda v: x0 + (x1 - x0) * v / vmax
+    plot_bottom = top + n * pitch - group_gap
+    body = []
+    for t in ticks:
+        body.append(f'<line x1="{sx(t):.1f}" y1="{top - 8}" x2="{sx(t):.1f}" y2="{plot_bottom}" stroke="{GRID}" stroke-width="1"/>')
+        body.append(text(sx(t), plot_bottom + 18, tick_label(t), 11, INK2, "middle"))
+    body.append(f'<line x1="{x0}" y1="{top - 8}" x2="{x0}" y2="{plot_bottom}" stroke="{AXIS}" stroke-width="1"/>')
+    # gösterge: renk örneği + ad (metin renkleri metin tokenı)
+    lx = x0
+    for name, color in series:
+        body.append(f'<rect x="{lx}" y="{top - 30}" width="10" height="10" rx="2" fill="{color}"/>')
+        body.append(text(lx + 15, top - 21, name, 12, INK2))
+        lx += 70
+    labels = []
+    for i, (label, vals) in enumerate(rows):
+        y0 = top + i * pitch
+        body.append(text(x0 - 8, y0 + bar_h + 5, label, 12, INK, "end"))
+        for j, v in enumerate(vals):
+            y = y0 + j * (bar_h + gap)
+            length = sx(v) - x0
+            r = 4
+            color = series[j][1]
+            if length > 2 * r:
+                d = (f"M{x0},{y} h{length - r:.1f} a{r},{r} 0 0 1 {r},{r} v{bar_h - 2 * r} "
+                     f"a{r},{r} 0 0 1 -{r},{r} h-{length - r:.1f} z")
+                body.append(f'<path d="{d}" fill="{color}"/>')
+            else:
+                body.append(f'<rect x="{x0}" y="{y}" width="{max(length, 1):.1f}" height="{bar_h}" fill="{color}"/>')
+            labels.append(text(sx(v) + 6, y + bar_h - 2, value_fmt(v), 11, INK, halo=True))
+    body += labels
+    return frame(plot_bottom + bottom, title, subtitle, body, desc or title)
+
+
 def columns(title, subtitle, cols, value_fmt, y_unit, label_idx, desc=""):
     """Dikey sütun grafik. cols: [(etiket, değer)]. label_idx: değeri yazılacak sütunların indeksleri."""
     top, plot_h, bottom = 64, 220, 44
@@ -192,13 +236,21 @@ def main():
         "Yıllık fırlatılan uydu sayısı", "Aynı fırlatmalardaki yükler (PAY), 1957-" + str(max(yearly)),
         sats, lambda v: tr(v), "zirve", "Yıllara göre fırlatılan uydu sayısı çizgi grafiği"))
 
-    # 3) Havayolu gecikmesi
-    airlines = q("SELECT airline, avg_dep_delay_min, flights FROM v_airline_delay_stats WHERE flights > 1000 "
-                 "ORDER BY avg_dep_delay_min DESC")
-    save("03_airline_delay.svg", hbar(
-        "Havayolu başına ortalama kalkış gecikmesi", "New York çıkışlı, 2013, yılda 1.000'den fazla uçuşu olan havayolları (dakika)",
-        [(a, d) for a, d, _ in airlines], lambda v: tr(v, 1) + " dk",
-        ref=(kpi["avg_delay"], "genel ortalama"), desc="Havayollarına göre ortalama kalkış gecikmesi yatay çubuk grafiği"))
+    # 3) Havayolu gecikmesi, iki yıl yan yana
+    per_year = q("""
+        SELECT airline, CAST(strftime('%Y', scheduled_dep) AS INTEGER) AS year, COUNT(*) AS flights,
+               AVG(dep_delay_min) AS avg_dep
+        FROM v_flight_detail WHERE dep_delay_min IS NOT NULL GROUP BY airline, year HAVING flights > 1000""")
+    by_airline = {}
+    for airline, year, _, avg in per_year:
+        by_airline.setdefault(airline, {})[year] = avg
+    both = {a: d for a, d in by_airline.items() if 2013 in d and 2023 in d}
+    airline_rows = sorted(((a, [d[2013], d[2023]]) for a, d in both.items()), key=lambda r: -r[1][1])
+    save("03_airline_delay.svg", hbar_grouped(
+        "Havayolu başına ortalama kalkış gecikmesi: 2013 ve 2023",
+        "New York çıkışlı; iki yılda da 1.000'den fazla uçuşu olan havayolları (dakika)",
+        airline_rows, [("2013", SERIES), ("2023", SERIES2)], lambda v: tr(v, 1),
+        "Havayollarına göre iki yılın ortalama kalkış gecikmesi gruplu yatay çubuk grafiği"))
 
     # 4) Günün saatine göre gecikme
     hours = q("SELECT CAST(strftime('%H', scheduled_dep) AS INTEGER) h, "
@@ -207,7 +259,7 @@ def main():
     cols = [(f"{h:02d}", d) for h, d, _ in hours]
     vals = [d for _, d in cols]
     save("04_delay_by_hour.svg", columns(
-        "Günün saatine göre ortalama kalkış gecikmesi", "Planlanan kalkış saati, New York çıkışlı 2013 uçuşları",
+        "Günün saatine göre ortalama kalkış gecikmesi", "Planlanan kalkış saati, New York çıkışlı 2013 ve 2023 uçuşları birlikte",
         cols, lambda v: tr(v, 1), "planlanan kalkış saati (yerel)", {vals.index(min(vals)), vals.index(max(vals))},
         "Saate göre ortalama gecikme sütun grafiği"))
 
@@ -227,7 +279,7 @@ def main():
         ) GROUP BY label ORDER BY AVG(dep_delay_min) DESC""")
     save("05_weather_delay.svg", hbar(
         "Hava koşuluna göre ortalama kalkış gecikmesi",
-        "Kalkış havalimanındaki saatlik gözlem; yağış ve görüş grupları birbirinden bağımsız kesitlerdir (dakika)",
+        "2013 ve 2023 birlikte; yağış ve görüş grupları birbirinden bağımsız kesitlerdir (dakika)",
         [(l, d) for l, d, _ in weather_rows], lambda v: tr(v, 1) + " dk",
         ref=(kpi["avg_delay"], "genel ortalama"), desc="Yağış ve görüş koşuluna göre ortalama gecikme çubuk grafiği"))
 
@@ -257,8 +309,10 @@ def main():
     # --- Rapor ---------------------------------------------------------------
     peak_l = max(launches, key=lambda p: p[1])
     peak_s = max(sats, key=lambda p: p[1])
-    worst_a = airlines[0]
-    best_a = airlines[-1]
+    summary = {y: r for y, *r in q("SELECT * FROM v_flight_year_summary")}
+    s13, s23 = summary[2013], summary[2023]
+    change = sorted(((a, d[2023] - d[2013]) for a, d in both.items()), key=lambda x: x[1])
+    up, down = change[-1], change[0]
     w = {l: d for l, d, _ in weather_rows}
     best_h, worst_h = min(hours, key=lambda r: r[1]), max(hours, key=lambda r: r[1])
 
@@ -272,7 +326,7 @@ def main():
 |---|---|---|---|
 | Havalimanı | {tr(kpi['airports'])} | Fırlatma | {tr(kpi['launches'])} |
 | Rota | {tr(kpi['routes'])} | Uydu (yük) | {tr(kpi['satellites'])} |
-| Uçuş (NYC, 2013) | {tr(kpi['flights'])} | | |
+| Uçuş (New York çıkışlı, 2013 + 2023) | {tr(kpi['flights'])} | | |
 
 ## Uzay
 
@@ -293,13 +347,23 @@ Roket sayıları yalnızca GCAT ile eşleşen fırlatmaları kapsar; yükü hiç
 
 ![Havalimanları](figures/06_top_airports.svg)
 
-## Gecikme analizi (New York, 2013)
+## Gecikme analizi (New York, 2013 ve 2023)
 
-Genel ortalama kalkış gecikmesi {tr(kpi['avg_delay'], 1)} dk, iptal oranı %{tr(kpi['cancel_pct'], 1)}.
+İki yıl, aynı havalimanlarından (JFK, LGA, EWR) kalkan uçuşlar:
+
+| | 2013 | 2023 |
+|---|---|---|
+| Uçuş | {tr(s13[0])} | {tr(s23[0])} |
+| İptal oranı | %{tr(s13[1], 1)} | %{tr(s23[1], 1)} |
+| Sapma oranı | %{tr(s13[2], 1)} | %{tr(s23[2], 1)} |
+| Ortalama kalkış gecikmesi | {tr(s13[3], 1)} dk | {tr(s23[3], 1)} dk |
+| Ortalama varış gecikmesi | {tr(s13[4], 1)} dk | {tr(s23[4], 1)} dk |
+| 15 dk'dan fazla geciken kalkış | %{tr(s13[5], 1)} | %{tr(s23[5], 1)} |
 
 ![Havayolu gecikmesi](figures/03_airline_delay.svg)
 
-- En yüksek ortalama gecikme **{worst_a[0]}** ({tr(worst_a[1], 1)} dk), en düşüğü **{best_a[0]}** ({tr(best_a[1], 1)} dk).
+- İki yılda da 1.000'den fazla uçuşu olan {len(both)} havayolundan gecikmesi en çok artan **{up[0]}** ({'+' if up[1] > 0 else ''}{tr(up[1], 1)} dk), en çok azalan **{down[0]}** ({'+' if down[1] > 0 else ''}{tr(down[1], 1)} dk).
+- Kalkış gecikmesi ortalamada arttı ({tr(s13[3], 1)} → {tr(s23[3], 1)} dk), varış gecikmesi ise azaldı ({tr(s13[4], 1)} → {tr(s23[4], 1)} dk). Planlanan uçuş süreleri değişmiş olabilir; bu veriden nedenini söyleyemeyiz.
 
 ![Saate göre gecikme](figures/04_delay_by_hour.svg)
 
@@ -313,7 +377,8 @@ Genel ortalama kalkış gecikmesi {tr(kpi['avg_delay'], 1)} dk, iptal oranı %{t
 
 - Bu bir gözlem verisi: hava koşulu ile gecikme birlikte değişir, ama tek başına nedeni gösterdiği söylenemez (yoğun saat, mevsim ve havayolu etkileri karışır).
 - Hava gözlemi planlanan kalkış saatinin saat başına göre eşleşir; yağış ve görüş grupları aynı uçuşları farklı kesitlerden gösterir, toplanmamalıdır.
-- Uçuş verisi tek yıl (2013) ve yalnızca New York çıkışlıdır; sonuçlar başka havalimanlarına genellenmez.
+- Uçuş verisi iki yıl (2013 ve 2023) ve yalnızca New York çıkışlıdır; sonuçlar başka havalimanlarına genellenmez. Saat ve hava grafikleri iki yılı birlikte gösterir.
+- İki yılın havayolu listesi aynı değil (ör. 2013'te ExpressJet ve US Airways, 2023'te Republic, Spirit ve Allegiant var); karşılaştırma yalnızca iki yılda da bulunan havayollarını kapsar.
 """
     OUT.mkdir(exist_ok=True)
     (OUT / "REPORT.md").write_text(md, encoding="utf-8")

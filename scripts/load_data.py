@@ -5,11 +5,13 @@ Kaynaklar:
   - Celestrak SATCAT (uydu kataloğu):                            https://celestrak.org/pub/satcat.csv
 """
 import csv
+import re
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
+FLIGHT_DATASETS = ("", "_2023")   # dosya soneki: "" = nycflights13 (2013), "_2023" = nycflights23
 
 # Celestrak OWNER kodu -> ISO-2 (yaygın olanlar; kalanı ülkesiz kalır)
 OWNER_COUNTRY = {
@@ -198,12 +200,13 @@ def _ts(date, hhmm, delay_min=0):
     return (base + timedelta(minutes=delay_min)).strftime("%Y-%m-%dT%H:%M")
 
 
-def load_aircraft(conn):
-    """nycflights13 planes.csv: uçak tiplerini (koltuk sayısıyla) ve kuyruk numaralı uçakları yükler.
+def load_aircraft(conn, suffix=""):
+    """nycflights planes{suffix}.csv: uçak tiplerini (koltuk sayısıyla) ve kuyruk numaralı uçakları yükler.
 
-    Döndürür: {tailnum: (aircraft_id, aircraft_type_id)}
+    Aynı kuyruk numarası birden çok yılda geçerse ilk kayıt kalır.
+    Döndürür: veritabanındaki tüm uçaklar için {tailnum: (aircraft_id, aircraft_type_id)}
     """
-    with open(RAW / "planes.csv", encoding="utf-8", newline="") as f:
+    with open(RAW / f"planes{suffix}.csv", encoding="utf-8", newline="") as f:
         planes = list(csv.DictReader(f))
     for p in planes:   # aynı üretici iki yazımla geçiyor
         p["manufacturer"] = {"AIRBUS INDUSTRIE": "AIRBUS"}.get(p["manufacturer"], p["manufacturer"])
@@ -227,9 +230,9 @@ def load_aircraft(conn):
         types[key] = conn.execute("SELECT aircraft_type_id FROM aircraft_type WHERE manufacturer=? AND model=?",
                                   key).fetchone()[0]
 
-    result = {}
     for p in planes:
         year = None if p["year"] in ("NA", "") else int(p["year"])
+        year = year if year and 1900 <= year <= 2100 else None
         cur = conn.execute(
             "INSERT OR IGNORE INTO aircraft (tailnum, aircraft_type_id, year_built, engines, engine_type) "
             "VALUES (?,?,?,?,?)",
@@ -237,14 +240,12 @@ def load_aircraft(conn):
              int(p["engines"]) if p["engines"] not in ("NA", "") else None,
              None if p["engine"] in ("NA", "") else p["engine"]),
         )
-        row = conn.execute("SELECT aircraft_id, aircraft_type_id FROM aircraft WHERE tailnum=?",
-                           (p["tailnum"],)).fetchone()
-        result[p["tailnum"]] = row
-    print(f"  uçak tipi: {len(types)}, uçak (kuyruk no): {len(result)}")
+    result = {t: (a, ty) for t, a, ty in conn.execute("SELECT tailnum, aircraft_id, aircraft_type_id FROM aircraft")}
+    print(f"  uçak tipi (bu dosya): {len(types)}, toplam uçak (kuyruk no): {len(result)}")
     return result
 
 
-def load_flights(conn):
+def load_flights(conn, suffix=""):
     """nycflights13 (2013, New York çıkışlı): flight tablosunu ve eksik rotaları doldurur.
 
     Saatler yerel saattir. Varış planı, kalkıştan önce görünürse ertesi güne alınır.
@@ -255,12 +256,23 @@ def load_flights(conn):
         "SELECT iata_code, operator_id FROM operator WHERE iata_code IS NOT NULL ORDER BY operator_id DESC"
     ):
         airline[iata] = op_id                   # DESC sıra: aynı kodda en küçük id kazanır
+    # Havayolu adları veri setinin kendi tablosundan gelir (airlines{suffix}.csv): OpenFlights'ta bir IATA kodu
+    # bazen başka bir (eski) havayoluna aittir (ör. YX = "Midwest Airlines", 2023'te Republic Airline).
+    if (RAW / f"airlines{suffix}.csv").exists():
+        us = conn.execute("SELECT country_id FROM country WHERE iso_code = 'US'").fetchone()
+        with open(RAW / f"airlines{suffix}.csv", encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                name = re.sub(r"\s+(Inc\.?|Co\.?|Corporation|Corp\.?)$", "", row["name"])
+                conn.execute("INSERT OR IGNORE INTO operator (name, type, iata_code, country_id) "
+                             "VALUES (?, 'airline', ?, ?)", (name, row["carrier"], us[0] if us else None))
+                airline[row["carrier"]] = conn.execute(
+                    "SELECT operator_id FROM operator WHERE name=? AND type='airline'", (name,)).fetchone()[0]
     routes = {(o, a, b): r for r, o, a, b in conn.execute(
         "SELECT route_id, operator_id, origin_id, destination_id FROM route")}
 
-    aircraft = load_aircraft(conn) if (RAW / "planes.csv").exists() else {}
+    aircraft = load_aircraft(conn, suffix) if (RAW / f"planes{suffix}.csv").exists() else {}
     loaded = skipped = matched_aircraft = 0
-    with open(RAW / "flights.csv", encoding="utf-8", newline="") as f:
+    with open(RAW / f"flights{suffix}.csv", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
             op, org, dst = airline.get(r["carrier"]), airport.get(r["origin"]), airport.get(r["dest"])
             if not (op and org and dst):
@@ -302,7 +314,7 @@ def load_flights(conn):
           f"uçakla eşleşen: {matched_aircraft}")
 
 
-def load_weather(conn):
+def load_weather(conn, suffix=""):
     """nycflights13 weather.csv: JFK/LGA/EWR saatlik gözlemleri (yerel saat, ABD birimleri).
 
     Kaynakta bir rüzgâr hızı değeri 1048 mph gibi imkânsızdır; 200 mph üstü ölçümler NULL yapılır.
@@ -318,7 +330,7 @@ def load_weather(conn):
         return None if x is not None and x > 200 else x
 
     loaded = 0
-    with open(RAW / "weather.csv", encoding="utf-8", newline="") as f:
+    with open(RAW / f"weather{suffix}.csv", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
             if r["origin"] not in airport:
                 continue
@@ -341,7 +353,9 @@ def load_all(conn):
     load_space(conn, country_ids)
     if (RAW / "launch.tsv").exists():
         load_rockets(conn)
-    if (RAW / "flights.csv").exists():
-        load_flights(conn)
-    if (RAW / "weather.csv").exists():
-        load_weather(conn)
+    for suffix in FLIGHT_DATASETS:   # 2013 ve 2023 New York çıkışlı uçuş setleri
+        if (RAW / f"flights{suffix}.csv").exists():
+            print(f"  uçuş seti: flights{suffix}.csv")
+            load_flights(conn, suffix)
+        if (RAW / f"weather{suffix}.csv").exists():
+            load_weather(conn, suffix)

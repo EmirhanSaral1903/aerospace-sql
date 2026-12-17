@@ -98,7 +98,7 @@ GROUP BY o.operator_id
 ORDER BY satellites DESC
 LIMIT 10;
 
--- ======================= Uçuş gecikme analizi (nycflights13, 2013) =======================
+-- ======================= Uçuş gecikme analizi (2013 + 2023 birlikte) =======================
 
 -- 11) Havayolu bazında uçuş sayısı, iptal oranı ve ortalama kalkış gecikmesi
 SELECT o.name AS airline,
@@ -162,7 +162,7 @@ SELECT * FROM v_yearly_space_activity ORDER BY year DESC LIMIT 5;
 -- ======================= Uçak tipi analizi =======================
 
 -- 19) Uçuş sayısına göre en yoğun 10 uçak tipi, ortalama gecikme ve filo yaşı
-SELECT manufacturer, model, seats, aircraft, flights, avg_dep_delay_min, avg_age_2013
+SELECT manufacturer, model, seats, aircraft, flights, avg_dep_delay_min, avg_age_at_flight
 FROM v_aircraft_type_stats
 ORDER BY flights DESC
 LIMIT 10;
@@ -240,3 +240,33 @@ FROM v_flight_weather
 WHERE temp_f IS NOT NULL
 GROUP BY temperature
 ORDER BY MIN(temp_f);
+
+-- ======================= Yıl karşılaştırması (2013 ve 2023) =======================
+
+-- 26) Yıllık özet: uçuş sayısı, iptal/sapma oranı, ortalama gecikme
+SELECT * FROM v_flight_year_summary ORDER BY year;
+
+-- 27) Havayolu başına gecikme, yıla göre yan yana (iki yılda da 1.000'den fazla uçuşu olanlar)
+SELECT airline,
+       MAX(CASE WHEN year = 2013 THEN avg_dep END) AS delay_2013,
+       MAX(CASE WHEN year = 2023 THEN avg_dep END) AS delay_2023,
+       ROUND(MAX(CASE WHEN year = 2023 THEN avg_dep END) - MAX(CASE WHEN year = 2013 THEN avg_dep END), 1) AS change_min
+FROM (
+    SELECT airline, CAST(strftime('%Y', scheduled_dep) AS INTEGER) AS year,
+           COUNT(*) AS flights, ROUND(AVG(dep_delay_min), 1) AS avg_dep
+    FROM v_flight_detail
+    GROUP BY airline, year
+    HAVING flights > 1000
+)
+GROUP BY airline
+HAVING COUNT(*) = 2
+ORDER BY change_min DESC;
+
+-- 28) Aylara göre ortalama kalkış gecikmesi, iki yıl yan yana
+SELECT strftime('%m', scheduled_dep) AS month,
+       ROUND(AVG(CASE WHEN scheduled_dep < '2020' THEN (julianday(actual_dep) - julianday(scheduled_dep)) * 1440 END), 1) AS delay_2013,
+       ROUND(AVG(CASE WHEN scheduled_dep > '2020' THEN (julianday(actual_dep) - julianday(scheduled_dep)) * 1440 END), 1) AS delay_2023
+FROM flight
+WHERE actual_dep IS NOT NULL
+GROUP BY month
+ORDER BY month;

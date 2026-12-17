@@ -38,7 +38,7 @@ JOIN airport da ON da.airport_id = r.destination_id
 LEFT JOIN aircraft ac      ON ac.aircraft_id = f.aircraft_id
 LEFT JOIN aircraft_type at ON at.aircraft_type_id = f.aircraft_type_id;
 
--- Uçak tipi bazında özet: filodaki uçak sayısı, uçuş sayısı, ortalama gecikme, ortalama uçak yaşı (2013'e göre)
+-- Uçak tipi bazında özet: filodaki uçak sayısı, uçuş sayısı, ortalama gecikme, ortalama uçak yaşı (uçuş yılına göre)
 CREATE VIEW IF NOT EXISTS v_aircraft_type_stats AS
 SELECT at.aircraft_type_id,
        at.manufacturer,
@@ -47,7 +47,7 @@ SELECT at.aircraft_type_id,
        COUNT(DISTINCT f.aircraft_id)                                   AS aircraft,
        COUNT(f.flight_id)                                              AS flights,
        ROUND(AVG((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440), 1) AS avg_dep_delay_min,
-       ROUND(AVG(2013 - ac.year_built), 1)                             AS avg_age_2013
+       ROUND(AVG(CAST(strftime('%Y', f.scheduled_dep) AS INTEGER) - ac.year_built), 1) AS avg_age_at_flight
 FROM aircraft_type at
 JOIN flight f         ON f.aircraft_type_id = at.aircraft_type_id
 JOIN aircraft ac      ON ac.aircraft_id = f.aircraft_id
@@ -130,3 +130,16 @@ JOIN airport oa ON oa.airport_id = r.origin_id
 LEFT JOIN weather_observation w
        ON w.airport_id = r.origin_id
       AND w.observed_at = substr(f.scheduled_dep, 1, 13) || ':00';   -- 'YYYY-MM-DDTHH' + ':00' (strftime'dan ~3 kat hızlı)
+
+-- Yıllık uçuş özeti (flight tablosundaki her yıl için): uçuş, iptal/sapma, gecikme
+CREATE VIEW IF NOT EXISTS v_flight_year_summary AS
+SELECT CAST(strftime('%Y', scheduled_dep) AS INTEGER) AS year,
+       COUNT(*)                                                    AS flights,
+       ROUND(100.0 * SUM(status = 'cancelled') / COUNT(*), 1)      AS cancelled_pct,
+       ROUND(100.0 * SUM(status = 'diverted')  / COUNT(*), 1)      AS diverted_pct,
+       ROUND(AVG((julianday(actual_dep) - julianday(scheduled_dep)) * 1440), 1) AS avg_dep_delay_min,
+       ROUND(AVG((julianday(actual_arr) - julianday(scheduled_arr)) * 1440), 1) AS avg_arr_delay_min,
+       ROUND(100.0 * SUM((julianday(actual_dep) - julianday(scheduled_dep)) * 1440 > 15)
+             / COUNT(actual_dep), 1)                               AS delayed_15_pct
+FROM flight
+GROUP BY year;

@@ -26,6 +26,7 @@ aerospace-sql/
 ├── data/                  # indirilen ham veri (git'e eklenmez)
 ├── scripts/
 │   ├── download_data.py   # ham veriyi indirir
+│   ├── convert_rda.py     # 2023 .rda dosyalarını CSV'ye çevirir (pyreadr + pandas)
 │   ├── load_data.py       # ham veriyi tablolara yükler
 │   ├── build_db.py        # veritabanını sıfırdan kurar
 │   ├── test_triggers.py   # trigger testleri (veriyi değiştirmez)
@@ -38,10 +39,12 @@ aerospace-sql/
 
 ```powershell
 python scripts/download_data.py
+pip install pyreadr pandas
+python scripts/convert_rda.py
 python scripts/build_db.py
 ```
 
-İlk komut ham veriyi `data/raw` altına indirir, ikincisi `aerospace.db` dosyasını kurup gerçek veriyi yükler. `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır.
+İlk komut ham veriyi `data/raw` altına indirir. 2023 uçuş verisi R biçiminde (`.rda`) geldiği için `convert_rda.py` onu CSV'ye çevirir; bu adım yalnızca `pyreadr` ve `pandas` gerektirir (proje kodunun geri kalanı standart Python kullanır, 2023 dosyaları yoksa yükleyici yalnızca 2013'ü yükler). Son komut `aerospace.db` dosyasını kurup gerçek veriyi yükler (yaklaşık 1-2 dakika). `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır.
 
 ## Rapor ve grafikler
 
@@ -72,7 +75,7 @@ Ek index'ler (`iata_code`, `country_id`, `orbit_class`, `operator_id`, `launch_s
 
 ## Trigger'lar
 
-`sql/05_triggers.sql` veri yüklendikten sonra kurulur, böylece 336 bin uçuşluk toplu yükleme yavaşlamaz.
+`sql/05_triggers.sql` veri yüklendikten sonra kurulur, böylece 772 bin uçuşluk toplu yükleme yavaşlamaz.
 
 | Trigger | Ne yapar |
 |---|---|
@@ -98,19 +101,21 @@ Her test bir transaction içinde çalışır ve geri alınır, veritabanı deği
 | [OpenFlights](https://github.com/jpatokal/openflights) | havalimanı, havayolu, rota, uçak tipi, ülke | `airport`, `operator`, `route`, `aircraft_type`, `country` |
 | [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
 | [nycflights13](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) | 2013'te New York (JFK, LGA, EWR) çıkışlı 336.776 uçuş | `flight`, `route` |
+| [nycflights23](https://github.com/moderndive/nycflights23) | 2023'te aynı havalimanlarından 435.352 uçuş, uçak ve hava verisi (`.rda`) | `flight`, `route`, `aircraft`, `weather_observation` |
 | [nycflights13 planes](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/planes.csv) | 3.322 uçak: kuyruk no, tip, koltuk, yıl, motor | `aircraft`, `aircraft_type` |
 | [nycflights13 weather](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/weather.csv) | JFK, LGA, EWR saatlik hava gözlemi (26.112 satır) | `weather_observation` |
 | [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
 
-Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 336 bin uçuş, 3.322 uçak, 26 bin saatlik hava gözlemi.
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 772 bin uçuş (2013: 337 bin, 2023: 435 bin), 6.332 uçak, 52 bin saatlik hava gözlemi.
 
 Notlar:
 - Fırlatmalar SATCAT'tan gelir, GCAT ile uluslararası fırlatma kodu (`1975-080`) üzerinden eşleşir. 7.012 fırlatmanın 6.645'i eşleşti; kalan 367'si (çoğunlukla 1957-62 arası Yunan harfli kodlar) `rocket_id` boş, `outcome = 'unknown'` kalır.
 - Fırlatma sonucu yanlıdır: yalnızca kataloglanmış bir yükü olan fırlatmalar vardır, yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur. Bu yüzden roket başarı oranları gerçeğinden yüksek çıkar.
 - `reusable` yalnızca Falcon 9, Falcon Heavy ve Starship için 1; `leo_payload_kg` boş.
-- `flight` yalnızca 2013 yılı New York çıkışlı uçuşları kapsar. Saatler yerel saattir; planlanan varış, kalkıştan önce görünürse ertesi güne alınır. Gerçek saatler plan + gecikme dakikasından hesaplanır. İptal: `cancelled`, kalkıp varışı kayıtlı olmayan: `diverted`.
-- Havayolu eşleşmesi IATA koduyla yapılır (`operator.iata_code`, yalnızca OpenFlights'ta aktif işaretli olanlar). İsimler OpenFlights'tan gelir: `EV` "Atlantic Southeast Airlines", `9E` "Pinnacle Airlines" görünür (2013'te ExpressJet ve Endeavor Air'e karşılık gelir).
-- Uçuşlar uçaklara kuyruk numarasıyla (`tailnum`) bağlanır: `flight.aircraft_id` → `aircraft` → `aircraft_type`. 336.776 uçuşun 284.170'i (%84) eşleşir; kalanında kuyruk no boş ya da `planes.csv`'de yok. `flight.aircraft_type_id` uçaktan türetilmiş kopyadır (sorgu kolaylığı için).
+- `flight` iki yılı kapsar: 2013 (nycflights13) ve 2023 (nycflights23), ikisi de yalnızca New York çıkışlı. `v_flight_year_summary` yıl bazında özet verir (2023'te kalkış gecikmesi arttı, varış gecikmesi azaldı). Saatler yerel saattir; planlanan varış, kalkıştan önce görünürse ertesi güne alınır. Gerçek saatler plan + gecikme dakikasından hesaplanır. İptal: `cancelled`, kalkıp varışı kayıtlı olmayan: `diverted`.
+- Uçuşlardaki havayolu adları veri setinin kendi `airlines` tablosundan gelir ("Inc." gibi ekler atılır; `operator.iata_code` taşır). OpenFlights adları bu amaçla kullanılmadı: aynı IATA kodu orada eski havayollarına aittir (ör. `YX` = "Midwest Airlines", `9E` = "Pinnacle"). Bu yüzden `operator` tablosunda aynı havayolu için OpenFlights'tan gelen (rotalı) ve uçuş setinden gelen (uçuşlu) iki ayrı kayıt olabilir; ikisi birleştirilmedi.
+- İki yılın havayolu listesi aynı değil (2013'te ExpressJet, US Airways; 2023'te Republic, Spirit, Allegiant); karşılaştırmalar iki yılda da bulunanlarla sınırlıdır.
+- Uçuşlar uçaklara kuyruk numarasıyla (`tailnum`) bağlanır: `flight.aircraft_id` → `aircraft` → `aircraft_type`. 772.128 uçuşun 708.748'i (%92) eşleşir (2013: %84, 2023: %98); kalanında kuyruk no boş ya da planes dosyasında yok. Aynı kuyruk numarası iki yılda geçerse ilk kaydın (2013) tipi kullanılır. `flight.aircraft_type_id` uçaktan türetilmiş kopyadır (sorgu kolaylığı için).
 - Tip adları kaynaktaki gibidir (`A320-232`, `737-824`); OpenFlights'tan gelen genel tip adlarıyla (`A320`) birleştirilmedi. `AIRBUS INDUSTRIE` ve `AIRBUS` tek üretici olarak `AIRBUS` altında toplandı.
 - Hava gözlemleri saat başıdır, yerel saat ve ABD birimleridir (°F, mph, inç, mil, mb). Uçuşlar kalkış havalimanındaki, planlanan kalkış saatinin saat başı gözlemiyle eşleşir (`v_flight_weather`); 1.556 uçuşun gözlemi yok. Rüzgâr hızı kaynakta bir yerde 1048 mph (imkânsız); 200 mph üstü değerler NULL yapıldı. `wind_gust_mph` çoğu saatte boş (rüzgâr hamlesi yok), `pressure_mb` ~%10 boş.
 - Gözlem, planlanan kalkış saatine göre alınır; gerçek kalkıştaki hava farklı olabilir. Korelasyon nedensellik değildir: kötü hava yaz akşamı fırtınalarıyla ve yoğun saatlerle birlikte görülebilir.
