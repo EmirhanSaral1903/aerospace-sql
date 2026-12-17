@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 396" width="720" height="396" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="En çok kalkış rotası olan 10 havalimanı">
+<title>En çok kalkış rotası olan 10 havalimanı</title><desc>En çok rotası olan havalimanları çubuk grafiği</desc>
+<rect width="720" height="396" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">En çok kalkış rotası olan 10 havalimanı</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">OpenFlights rota verisi; havayolu başına ayrı sayılan benzersiz rotalar</text>
+<line x1="162.6" y1="70" x2="162.6" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="162.6" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="260.1" y1="70" x2="260.1" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="260.1" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">200</text>
+<line x1="357.6" y1="70" x2="357.6" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="357.6" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">400</text>
+<line x1="455.0" y1="70" x2="455.0" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="455.0" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">600</text>
+<line x1="552.5" y1="70" x2="552.5" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="552.5" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">800</text>
+<line x1="650.0" y1="70" x2="650.0" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1.000</text>
+<line x1="162.6" y1="70" x2="162.6" y2="356" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M162.6,76 h442.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-442.0 z" fill="#257de0"/>
+<text x="154.6" y="89.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">ATL Atlanta</text>
+<path d="M162.6,104 h268.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-268.0 z" fill="#257de0"/>
+<text x="154.6" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">ORD Chicago</text>
+<path d="M162.6,132 h254.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-254.8 z" fill="#257de0"/>
+<text x="154.6" y="145.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">PEK Beijing</text>
+<path d="M162.6,160 h251.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-251.9 z" fill="#257de0"/>
+<text x="154.6" y="173.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">LHR London</text>
+<path d="M162.6,188 h251.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-251.4 z" fill="#257de0"/>
+<text x="154.6" y="201.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">CDG Paris</text>
+<path d="M162.6,216 h246.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-246.5 z" fill="#257de0"/>
+<text x="154.6" y="229.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">JFK New York</text>
+<path d="M162.6,244 h238.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-238.2 z" fill="#257de0"/>
+<text x="154.6" y="257.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">FRA Frankfurt</text>
+<path d="M162.6,272 h234.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-234.3 z" fill="#257de0"/>
+<text x="154.6" y="285.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">LAX Los Angeles</text>
+<path d="M162.6,300 h224.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-224.6 z" fill="#257de0"/>
+<text x="154.6" y="313.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">DFW Dallas-Fort Worth</text>
+<path d="M162.6,328 h216.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-216.8 z" fill="#257de0"/>
+<text x="154.6" y="341.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">AMS Amsterdam</text>
+<text x="614.6" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">915</text>
+<text x="440.6" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">558</text>
+<text x="427.4" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">531</text>
+<text x="424.5" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">525</text>
+<text x="424.0" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">524</text>
+<text x="419.1" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">514</text>
+<text x="410.8" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">497</text>
+<text x="406.9" y="285.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">489</text>
+<text x="397.2" y="313.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">469</text>
+<text x="389.4" y="341.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">453</text>
+</svg>

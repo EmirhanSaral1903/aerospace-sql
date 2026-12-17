@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 304" width="720" height="304" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Yıllık fırlatılan uydu sayısı">
+<title>Yıllık fırlatılan uydu sayısı</title><desc>Yıllara göre fırlatılan uydu sayısı çizgi grafiği</desc>
+<rect width="720" height="304" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Yıllık fırlatılan uydu sayısı</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Aynı fırlatmalardaki yükler (PAY), 1957-2026</text>
+<line x1="56" y1="264.0" x2="630" y2="264.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="268.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="56" y1="197.3" x2="630" y2="197.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="201.3" font-size="11" fill="#666666" text-anchor="end" font-weight="400">2.000</text>
+<line x1="56" y1="130.7" x2="630" y2="130.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="134.7" font-size="11" fill="#666666" text-anchor="end" font-weight="400">4.000</text>
+<line x1="56" y1="64.0" x2="630" y2="64.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="68.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">6.000</text>
+<line x1="56" y1="264.0" x2="630" y2="264.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="81.0" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1960</text>
+<text x="164.1" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1970</text>
+<text x="247.3" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1980</text>
+<text x="330.5" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1990</text>
+<text x="413.7" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2000</text>
+<text x="496.9" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2010</text>
+<text x="580.1" y="282.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2020</text>
+<path d="M56.0,263.9 L64.3,263.7 L72.6,263.5 L81.0,263.3 L89.3,262.6 L97.6,261.4 L105.9,261.6 L114.2,260.5 L122.6,258.7 L130.9,259.2 L139.2,258.8 L147.5,259.4 L155.8,259.4 L164.1,259.7 L172.5,258.8 L180.8,259.7 L189.1,259.5 L197.4,259.8 L205.7,258.8 L214.1,258.7 L222.4,259.5 L230.7,258.5 L239.0,259.9 L247.3,259.7 L255.7,258.7 L264.0,259.2 L272.3,258.6 L280.6,258.2 L288.9,258.5 L297.2,259.5 L305.6,259.4 L313.9,259.2 L322.2,259.4 L330.5,258.5 L338.8,259.5 L347.2,259.7 L355.5,260.4 L363.8,259.9 L372.1,260.6 L380.4,260.7 L388.8,258.9 L397.1,244.8 L405.4,259.8 L413.7,260.0 L422.0,261.2 L430.3,260.9 L438.7,261.1 L447.0,261.6 L455.3,261.6 L463.6,261.0 L471.9,260.4 L480.3,260.6 L488.6,259.9 L496.9,260.0 L505.2,259.8 L513.5,259.8 L521.9,257.2 L530.2,257.6 L538.5,258.2 L546.8,258.1 L555.1,251.0 L563.4,250.2 L571.8,248.8 L580.1,222.8 L588.4,204.6 L596.7,184.1 L605.0,168.3 L613.4,170.6 L621.7,114.2 L630.0,129.9 L630.0,264.0 L56.0,264.0 z" fill="#257de0" fill-opacity="0.10"/>
+<path d="M56.0,263.9 L64.3,263.7 L72.6,263.5 L81.0,263.3 L89.3,262.6 L97.6,261.4 L105.9,261.6 L114.2,260.5 L122.6,258.7 L130.9,259.2 L139.2,258.8 L147.5,259.4 L155.8,259.4 L164.1,259.7 L172.5,258.8 L180.8,259.7 L189.1,259.5 L197.4,259.8 L205.7,258.8 L214.1,258.7 L222.4,259.5 L230.7,258.5 L239.0,259.9 L247.3,259.7 L255.7,258.7 L264.0,259.2 L272.3,258.6 L280.6,258.2 L288.9,258.5 L297.2,259.5 L305.6,259.4 L313.9,259.2 L322.2,259.4 L330.5,258.5 L338.8,259.5 L347.2,259.7 L355.5,260.4 L363.8,259.9 L372.1,260.6 L380.4,260.7 L388.8,258.9 L397.1,244.8 L405.4,259.8 L413.7,260.0 L422.0,261.2 L430.3,260.9 L438.7,261.1 L447.0,261.6 L455.3,261.6 L463.6,261.0 L471.9,260.4 L480.3,260.6 L488.6,259.9 L496.9,260.0 L505.2,259.8 L513.5,259.8 L521.9,257.2 L530.2,257.6 L538.5,258.2 L546.8,258.1 L555.1,251.0 L563.4,250.2 L571.8,248.8 L580.1,222.8 L588.4,204.6 L596.7,184.1 L605.0,168.3 L613.4,170.6 L621.7,114.2 L630.0,129.9" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="630.0" cy="129.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="621.7" cy="114.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="613.7" y="106.2" font-size="12" fill="#191919" text-anchor="end" font-weight="400">zirve 2025: 4.495</text>
+<text x="638.0" y="133.9" font-size="12" fill="#191919" text-anchor="start" font-weight="400">2026: 4.023</text>
+</svg>

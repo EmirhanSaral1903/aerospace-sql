@@ -28,7 +28,9 @@ aerospace-sql/
 │   ├── download_data.py   # ham veriyi indirir
 │   ├── load_data.py       # ham veriyi tablolara yükler
 │   ├── build_db.py        # veritabanını sıfırdan kurar
-│   └── test_triggers.py   # trigger testleri (veriyi değiştirmez)
+│   ├── test_triggers.py   # trigger testleri (veriyi değiştirmez)
+│   └── make_report.py     # grafik (SVG) ve rapor üretir
+├── reports/               # üretilen rapor (REPORT.md) ve grafikler
 └── README.md
 ```
 
@@ -40,6 +42,16 @@ python scripts/build_db.py
 ```
 
 İlk komut ham veriyi `data/raw` altına indirir, ikincisi `aerospace.db` dosyasını kurup gerçek veriyi yükler. `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır.
+
+## Rapor ve grafikler
+
+[`reports/REPORT.md`](reports/REPORT.md): 8 grafik (yıllık fırlatma ve uydu, yörünge sınıfı, roketler, havalimanları, havayolu/saat/hava koşulu gecikmeleri) ve bulguların özeti. Yeniden üretmek için (dış kütüphane gerekmez, SVG'yi doğrudan yazar):
+
+```powershell
+python scripts/make_report.py
+```
+
+![Hava koşuluna göre gecikme](reports/figures/05_weather_delay.svg)
 
 ## View'lar ve index'ler
 

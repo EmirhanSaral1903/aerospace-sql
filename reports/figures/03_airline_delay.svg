@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="720" height="424" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Havayolu başına ortalama kalkış gecikmesi">
+<title>Havayolu başına ortalama kalkış gecikmesi</title><desc>Havayollarına göre ortalama kalkış gecikmesi yatay çubuk grafiği</desc>
+<rect width="720" height="424" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Havayolu başına ortalama kalkış gecikmesi</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">New York çıkışlı, 2013, yılda 1.000&#x27;den fazla uçuşu olan havayolları (dakika)</text>
+<line x1="202.2" y1="70" x2="202.2" y2="384" stroke="#e7e7e7" stroke-width="1"/>
+<text x="202.2" y="402.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="314.1" y1="70" x2="314.1" y2="384" stroke="#e7e7e7" stroke-width="1"/>
+<text x="314.1" y="402.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">5</text>
+<line x1="426.1" y1="70" x2="426.1" y2="384" stroke="#e7e7e7" stroke-width="1"/>
+<text x="426.1" y="402.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10</text>
+<line x1="538.0" y1="70" x2="538.0" y2="384" stroke="#e7e7e7" stroke-width="1"/>
+<text x="538.0" y="402.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">15</text>
+<line x1="650.0" y1="70" x2="650.0" y2="384" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="402.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">20</text>
+<line x1="202.2" y1="70" x2="202.2" y2="384" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M202.2,76 h443.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-443.8 z" fill="#257de0"/>
+<text x="194.2" y="89.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Atlantic Southeast Airlines</text>
+<path d="M202.2,104 h414.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-414.7 z" fill="#257de0"/>
+<text x="194.2" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">AirTran Airways</text>
+<path d="M202.2,132 h392.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-392.3 z" fill="#257de0"/>
+<text x="194.2" y="145.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Southwest Airlines</text>
+<path d="M202.2,160 h369.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-369.9 z" fill="#257de0"/>
+<text x="194.2" y="173.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Pinnacle Airlines</text>
+<path d="M202.2,188 h287.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-287.1 z" fill="#257de0"/>
+<text x="194.2" y="201.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">JetBlue Airways</text>
+<path d="M202.2,216 h284.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-284.8 z" fill="#257de0"/>
+<text x="194.2" y="229.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Virgin America</text>
+<path d="M202.2,244 h266.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-266.9 z" fill="#257de0"/>
+<text x="194.2" y="257.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">United Airlines</text>
+<path d="M202.2,272 h233.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-233.3 z" fill="#257de0"/>
+<text x="194.2" y="285.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">American Eagle Airlines</text>
+<path d="M202.2,300 h204.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-204.2 z" fill="#257de0"/>
+<text x="194.2" y="313.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Delta Air Lines</text>
+<path d="M202.2,328 h188.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-188.6 z" fill="#257de0"/>
+<text x="194.2" y="341.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">American Airlines</text>
+<path d="M202.2,356 h81.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-81.1 z" fill="#257de0"/>
+<text x="194.2" y="369.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">US Airways</text>
+<line x1="485.2" y1="70" x2="485.2" y2="384" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="490.2" y="64.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">genel ortalama: 12,6 dk</text>
+<text x="656.0" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">20,0 dk</text>
+<text x="626.9" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">18,7 dk</text>
+<text x="604.5" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">17,7 dk</text>
+<text x="582.1" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">16,7 dk</text>
+<text x="499.3" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">13,0 dk</text>
+<text x="497.0" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">12,9 dk</text>
+<text x="479.1" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">12,1 dk</text>
+<text x="445.5" y="285.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">10,6 dk</text>
+<text x="416.4" y="313.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">9,3 dk</text>
+<text x="400.8" y="341.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">8,6 dk</text>
+<text x="293.3" y="369.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">3,8 dk</text>
+</svg>

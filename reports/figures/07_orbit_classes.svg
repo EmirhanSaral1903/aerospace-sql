@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 284" width="720" height="284" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Uyduların yörünge sınıfı">
+<title>Uyduların yörünge sınıfı</title><desc>Yörünge sınıfına göre uydu sayısı çubuk grafiği</desc>
+<rect width="720" height="284" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Uyduların yörünge sınıfı</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Kataloglanmış yükler; sınıf, apogee/perigee/eğimden türetildi</text>
+<line x1="162.6" y1="70" x2="162.6" y2="244" stroke="#e7e7e7" stroke-width="1"/>
+<text x="162.6" y="262.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="284.4" y1="70" x2="284.4" y2="244" stroke="#e7e7e7" stroke-width="1"/>
+<text x="284.4" y="262.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">5.000</text>
+<line x1="406.3" y1="70" x2="406.3" y2="244" stroke="#e7e7e7" stroke-width="1"/>
+<text x="406.3" y="262.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10K</text>
+<line x1="528.1" y1="70" x2="528.1" y2="244" stroke="#e7e7e7" stroke-width="1"/>
+<text x="528.1" y="262.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">15K</text>
+<line x1="650.0" y1="70" x2="650.0" y2="244" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="262.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">20K</text>
+<line x1="162.6" y1="70" x2="162.6" y2="244" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M162.6,76 h479.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-479.6 z" fill="#257de0"/>
+<text x="154.6" y="89.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">LEO (alçak)</text>
+<path d="M162.6,104 h144.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-144.4 z" fill="#257de0"/>
+<text x="154.6" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">SSO (güneş eşzamanlı)</text>
+<path d="M162.6,132 h27.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-27.9 z" fill="#257de0"/>
+<text x="154.6" y="145.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">GEO (sabit)</text>
+<path d="M162.6,160 h10.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-10.1 z" fill="#257de0"/>
+<text x="154.6" y="173.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">MEO (orta)</text>
+<rect x="162.6" y="188" width="7.3" height="18" fill="#257de0"/>
+<text x="154.6" y="201.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">HEO (eliptik)</text>
+<rect x="162.6" y="216" width="1.0" height="18" fill="#257de0"/>
+<text x="154.6" y="229.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Diğer</text>
+<text x="652.2" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">19.845</text>
+<text x="317.0" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">6.089</text>
+<text x="200.5" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">1.309</text>
+<text x="182.7" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">577</text>
+<text x="175.9" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">299</text>
+<text x="169.3" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">30</text>
+</svg>

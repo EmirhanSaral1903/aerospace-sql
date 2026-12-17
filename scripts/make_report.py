@@ -1,0 +1,324 @@
+"""aerospace.db içinden grafik (SVG) ve rapor (Markdown) üretir. Dış kütüphane gerektirmez.
+
+Çıktı: reports/figures/*.svg ve reports/REPORT.md
+Kullanım: python scripts/make_report.py
+"""
+import math
+import sqlite3
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "reports"
+FIG = OUT / "figures"
+
+# Renkler: dataviz referans paleti, açık yüzey. Tek seri için slot 1 (mavi).
+SURFACE, INK, INK2 = "#ffffff", "#191919", "#666666"
+GRID, AXIS = "#e7e7e7", "#c2c2c2"
+SERIES = "#257de0"
+FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
+W = 720
+
+
+# --- Yardımcılar -----------------------------------------------------------
+
+def tr(n, dec=0):
+    """Türkçe sayı biçimi: 1.234,5"""
+    s = f"{n:,.{dec}f}"
+    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def tick_label(n):
+    """10.000'in altında tam, üstünde kompakt (10K)."""
+    return tr(n) if abs(n) < 10000 else f"{n / 1000:g}K"
+
+
+def nice_ticks(vmax, target=5):
+    raw = vmax / target
+    mag = 10 ** math.floor(math.log10(raw))
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
+    top = math.ceil(vmax / step) * step
+    n = int(round(top / step))
+    return [i * step for i in range(n + 1)], top
+
+
+def text(x, y, s, size=12, fill=INK2, anchor="start", weight=400, halo=False):
+    """halo: yüzey renginde 3px kontur; altından geçen referans çizgisi/çubuk yazıyı bozmasın diye."""
+    extra = f' stroke="{SURFACE}" stroke-width="3" paint-order="stroke"' if halo else ""
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
+            f'font-weight="{weight}"{extra}>{escape(str(s))}</text>')
+
+
+def frame(height, title, subtitle, body, desc):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" '
+        f'font-family=\'{FONT}\' role="img" aria-label="{escape(title)}">\n'
+        f'<title>{escape(title)}</title><desc>{escape(desc)}</desc>\n'
+        f'<rect width="{W}" height="{height}" fill="{SURFACE}"/>\n'
+        + text(16, 26, title, 16, INK, weight=600) + "\n"
+        + text(16, 46, subtitle, 12, INK2) + "\n"
+        + "\n".join(body) + "\n</svg>\n"
+    )
+
+
+def hbar(title, subtitle, rows, value_fmt, ref=None, desc=""):
+    """Yatay çubuk grafik. rows: [(etiket, değer)] sıralı. ref: (değer, ad) kesikli referans çizgisi."""
+    row_h, bar_h, top, bottom = 28, 18, 76, 40
+    n = len(rows)
+    label_w = max(len(l) for l, _ in rows) * 6.6 + 8
+    x0, x1 = 16 + label_w, W - 70
+    ticks, vmax = nice_ticks(max(v for _, v in rows))
+    sx = lambda v: x0 + (x1 - x0) * v / vmax
+    plot_bottom = top + n * row_h
+    body, labels = [], []
+    for t in ticks:
+        body.append(f'<line x1="{sx(t):.1f}" y1="{top - 6}" x2="{sx(t):.1f}" y2="{plot_bottom}" stroke="{GRID}" stroke-width="1"/>')
+        body.append(text(sx(t), plot_bottom + 18, tick_label(t), 11, INK2, "middle"))
+    body.append(f'<line x1="{x0}" y1="{top - 6}" x2="{x0}" y2="{plot_bottom}" stroke="{AXIS}" stroke-width="1"/>')
+    for i, (label, v) in enumerate(rows):
+        y = top + i * row_h
+        length = sx(v) - x0
+        r = 4
+        if length > 2 * r:   # taban köşesi dik, veri ucu 4px yuvarlak
+            d = (f"M{x0},{y} h{length - r:.1f} a{r},{r} 0 0 1 {r},{r} v{bar_h - 2 * r} "
+                 f"a{r},{r} 0 0 1 -{r},{r} h-{length - r:.1f} z")
+            body.append(f'<path d="{d}" fill="{SERIES}"/>')
+        elif length > 0:
+            body.append(f'<rect x="{x0}" y="{y}" width="{max(length, 1):.1f}" height="{bar_h}" fill="{SERIES}"/>')
+        body.append(text(x0 - 8, y + bar_h / 2 + 4, label, 12, INK, "end"))
+        labels.append(text(sx(v) + 6, y + bar_h / 2 + 4, value_fmt(v), 12, INK, halo=True))
+    if ref:
+        rv, rname = ref
+        body.append(f'<line x1="{sx(rv):.1f}" y1="{top - 6}" x2="{sx(rv):.1f}" y2="{plot_bottom}" stroke="{INK2}" '
+                    f'stroke-width="1.5" stroke-dasharray="6 4"/>')
+        body.append(text(sx(rv) + 5, top - 12, f"{rname}: {value_fmt(rv)}", 11, INK2))
+    body += labels   # yazılar referans çizgisinin üstünde kalsın
+    return frame(plot_bottom + bottom, title, subtitle, body, desc or title)
+
+
+def columns(title, subtitle, cols, value_fmt, y_unit, label_idx, desc=""):
+    """Dikey sütun grafik. cols: [(etiket, değer)]. label_idx: değeri yazılacak sütunların indeksleri."""
+    top, plot_h, bottom = 64, 220, 44
+    n = len(cols)
+    x0, x1 = 56, W - 20
+    slot = (x1 - x0) / n
+    bw = min(24, slot - 8)
+    ticks, vmax = nice_ticks(max(v for _, v in cols), 4)
+    sy = lambda v: top + plot_h - plot_h * v / vmax
+    body = []
+    for t in ticks:
+        body.append(f'<line x1="{x0}" y1="{sy(t):.1f}" x2="{x1}" y2="{sy(t):.1f}" stroke="{GRID}" stroke-width="1"/>')
+        body.append(text(x0 - 8, sy(t) + 4, tick_label(t), 11, INK2, "end"))
+    body.append(f'<line x1="{x0}" y1="{sy(0):.1f}" x2="{x1}" y2="{sy(0):.1f}" stroke="{AXIS}" stroke-width="1"/>')
+    for i, (label, v) in enumerate(cols):
+        cx = x0 + slot * (i + 0.5)
+        h = plot_h * v / vmax
+        r = 4
+        d = (f"M{cx - bw / 2:.1f},{sy(0):.1f} V{sy(v) + r:.1f} a{r},{r} 0 0 1 {r},-{r} h{bw - 2 * r:.1f} "
+             f"a{r},{r} 0 0 1 {r},{r} V{sy(0):.1f} z") if h > 2 * r else \
+            f'M{cx - bw / 2:.1f},{sy(0):.1f} v-{max(h, 1):.1f} h{bw:.1f} v{max(h, 1):.1f} z'
+        body.append(f'<path d="{d}" fill="{SERIES}"/>')
+        body.append(text(cx, sy(0) + 16, label, 11, INK2, "middle"))
+        if i in label_idx:
+            body.append(text(cx, sy(v) - 6, value_fmt(v), 12, INK, "middle"))
+    body.append(text(x0 + (x1 - x0) / 2, top + plot_h + 36, y_unit, 11, INK2, "middle"))
+    return frame(top + plot_h + bottom, title, subtitle, body, desc or title)
+
+
+def line(title, subtitle, pts, value_fmt, peak_label, desc=""):
+    """Tek serili çizgi grafik. pts: [(yıl, değer)]. Uç ve zirve doğrudan etiketlenir."""
+    top, plot_h, bottom = 64, 200, 40
+    x0, x1 = 56, W - 90
+    years = [p[0] for p in pts]
+    ticks, vmax = nice_ticks(max(v for _, v in pts), 4)
+    sx = lambda yr: x0 + (x1 - x0) * (yr - years[0]) / (years[-1] - years[0])
+    sy = lambda v: top + plot_h - plot_h * v / vmax
+    body = []
+    for t in ticks:
+        body.append(f'<line x1="{x0}" y1="{sy(t):.1f}" x2="{x1}" y2="{sy(t):.1f}" stroke="{GRID}" stroke-width="1"/>')
+        body.append(text(x0 - 8, sy(t) + 4, tick_label(t), 11, INK2, "end"))
+    body.append(f'<line x1="{x0}" y1="{sy(0):.1f}" x2="{x1}" y2="{sy(0):.1f}" stroke="{AXIS}" stroke-width="1"/>')
+    for yr in range(math.ceil(years[0] / 10) * 10, years[-1] + 1, 10):
+        body.append(text(sx(yr), sy(0) + 18, yr, 11, INK2, "middle"))
+    path = " ".join(f"{'M' if i == 0 else 'L'}{sx(y):.1f},{sy(v):.1f}" for i, (y, v) in enumerate(pts))
+    area = f"{path} L{sx(years[-1]):.1f},{sy(0):.1f} L{sx(years[0]):.1f},{sy(0):.1f} z"
+    body.append(f'<path d="{area}" fill="{SERIES}" fill-opacity="0.10"/>')
+    body.append(f'<path d="{path}" fill="none" stroke="{SERIES}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
+    py, pv = max(pts, key=lambda p: p[1])
+    ey, ev = pts[-1]
+    for (yy, vv) in {(py, pv), (ey, ev)}:   # 2px yüzey halkalı uç noktaları
+        body.append(f'<circle cx="{sx(yy):.1f}" cy="{sy(vv):.1f}" r="4" fill="{SERIES}" stroke="{SURFACE}" stroke-width="2"/>')
+    if py != ey:
+        body.append(text(sx(py) - 8, sy(pv) - 8, f"{peak_label} {py}: {value_fmt(pv)}", 12, INK, "end"))
+    body.append(text(sx(ey) + 8, sy(ev) + 4, f"{ey}: {value_fmt(ev)}", 12, INK))
+    return frame(top + plot_h + bottom, title, subtitle, body, desc or title)
+
+
+def save(name, svg):
+    FIG.mkdir(parents=True, exist_ok=True)
+    (FIG / name).write_text(svg, encoding="utf-8")
+    print("  yazıldı:", f"reports/figures/{name}")
+
+
+# --- Veri ------------------------------------------------------------------
+
+def main():
+    db = ROOT / "aerospace.db"
+    if not db.exists():
+        raise SystemExit("aerospace.db yok: önce python scripts/build_db.py çalıştırın.")
+    c = sqlite3.connect(db)
+    q = lambda sql: c.execute(sql).fetchall()
+    one = lambda sql: c.execute(sql).fetchone()[0]
+
+    kpi = {
+        "airports": one("SELECT COUNT(*) FROM airport"),
+        "routes": one("SELECT COUNT(*) FROM route"),
+        "flights": one("SELECT COUNT(*) FROM flight"),
+        "launches": one("SELECT COUNT(*) FROM launch"),
+        "satellites": one("SELECT COUNT(*) FROM satellite"),
+        "avg_delay": one("SELECT AVG((julianday(actual_dep)-julianday(scheduled_dep))*1440) FROM flight WHERE actual_dep IS NOT NULL"),
+        "cancel_pct": one("SELECT 100.0*SUM(status='cancelled')/COUNT(*) FROM flight"),
+    }
+
+    # 1-2) Yıllık fırlatma ve uydu
+    yearly = {y: (l, s or 0) for y, l, s in q("SELECT year, launches, satellites FROM v_yearly_space_activity")}
+    years = range(min(yearly), max(yearly) + 1)
+    launches = [(y, yearly.get(y, (0, 0))[0]) for y in years]
+    sats = [(y, yearly.get(y, (0, 0))[1]) for y in years]
+    save("01_launches_per_year.svg", line(
+        "Yıllık yörünge fırlatması", "SATCAT'ta yüklü uydusu olan fırlatmalar, 1957-" + str(max(yearly)),
+        launches, lambda v: tr(v), "zirve", "Yıllara göre fırlatma sayısı çizgi grafiği"))
+    save("02_satellites_per_year.svg", line(
+        "Yıllık fırlatılan uydu sayısı", "Aynı fırlatmalardaki yükler (PAY), 1957-" + str(max(yearly)),
+        sats, lambda v: tr(v), "zirve", "Yıllara göre fırlatılan uydu sayısı çizgi grafiği"))
+
+    # 3) Havayolu gecikmesi
+    airlines = q("SELECT airline, avg_dep_delay_min, flights FROM v_airline_delay_stats WHERE flights > 1000 "
+                 "ORDER BY avg_dep_delay_min DESC")
+    save("03_airline_delay.svg", hbar(
+        "Havayolu başına ortalama kalkış gecikmesi", "New York çıkışlı, 2013, yılda 1.000'den fazla uçuşu olan havayolları (dakika)",
+        [(a, d) for a, d, _ in airlines], lambda v: tr(v, 1) + " dk",
+        ref=(kpi["avg_delay"], "genel ortalama"), desc="Havayollarına göre ortalama kalkış gecikmesi yatay çubuk grafiği"))
+
+    # 4) Günün saatine göre gecikme
+    hours = q("SELECT CAST(strftime('%H', scheduled_dep) AS INTEGER) h, "
+              "AVG((julianday(actual_dep)-julianday(scheduled_dep))*1440), COUNT(*) FROM flight "
+              "WHERE actual_dep IS NOT NULL GROUP BY h HAVING COUNT(*) > 1000 ORDER BY h")
+    cols = [(f"{h:02d}", d) for h, d, _ in hours]
+    vals = [d for _, d in cols]
+    save("04_delay_by_hour.svg", columns(
+        "Günün saatine göre ortalama kalkış gecikmesi", "Planlanan kalkış saati, New York çıkışlı 2013 uçuşları",
+        cols, lambda v: tr(v, 1), "planlanan kalkış saati (yerel)", {vals.index(min(vals)), vals.index(max(vals))},
+        "Saate göre ortalama gecikme sütun grafiği"))
+
+    # 5) Hava koşulları
+    weather_rows = q("""
+        SELECT label, AVG(dep_delay_min), COUNT(*) FROM (
+          SELECT dep_delay_min, CASE WHEN precip_in = 0 THEN 'Yağış yok'
+                                     WHEN precip_in < 0.1 THEN 'Hafif yağış'
+                                     ELSE 'Yoğun yağış' END AS label
+          FROM v_flight_weather WHERE precip_in IS NOT NULL AND dep_delay_min IS NOT NULL
+          UNION ALL
+          SELECT dep_delay_min, CASE WHEN visibility_mi < 1 THEN 'Görüş < 1 mil'
+                                     WHEN visibility_mi < 5 THEN 'Görüş 1-5 mil'
+                                     WHEN visibility_mi < 10 THEN 'Görüş 5-10 mil'
+                                     ELSE 'Görüş 10 mil (açık)' END
+          FROM v_flight_weather WHERE visibility_mi IS NOT NULL AND dep_delay_min IS NOT NULL
+        ) GROUP BY label ORDER BY AVG(dep_delay_min) DESC""")
+    save("05_weather_delay.svg", hbar(
+        "Hava koşuluna göre ortalama kalkış gecikmesi",
+        "Kalkış havalimanındaki saatlik gözlem; yağış ve görüş grupları birbirinden bağımsız kesitlerdir (dakika)",
+        [(l, d) for l, d, _ in weather_rows], lambda v: tr(v, 1) + " dk",
+        ref=(kpi["avg_delay"], "genel ortalama"), desc="Yağış ve görüş koşuluna göre ortalama gecikme çubuk grafiği"))
+
+    # 6) En bağlantılı havalimanları
+    ports = q("SELECT a.iata_code || ' ' || a.city, COUNT(*) FROM route r JOIN airport a ON a.airport_id = r.origin_id "
+              "GROUP BY a.airport_id ORDER BY COUNT(*) DESC LIMIT 10")
+    save("06_top_airports.svg", hbar(
+        "En çok kalkış rotası olan 10 havalimanı", "OpenFlights rota verisi; havayolu başına ayrı sayılan benzersiz rotalar",
+        ports, lambda v: tr(v), desc="En çok rotası olan havalimanları çubuk grafiği"))
+
+    # 7) Yörünge sınıfı
+    names = {"LEO": "LEO (alçak)", "SSO": "SSO (güneş eşzamanlı)", "GEO": "GEO (sabit)", "MEO": "MEO (orta)",
+             "HEO": "HEO (eliptik)", "other": "Diğer"}
+    orbits = q("SELECT orbit_class, COUNT(*) FROM satellite WHERE orbit_class IS NOT NULL "
+               "GROUP BY orbit_class ORDER BY COUNT(*) DESC")
+    save("07_orbit_classes.svg", hbar(
+        "Uyduların yörünge sınıfı", "Kataloglanmış yükler; sınıf, apogee/perigee/eğimden türetildi",
+        [(names.get(k, k), v) for k, v in orbits], lambda v: tr(v), desc="Yörünge sınıfına göre uydu sayısı çubuk grafiği"))
+
+    # 8) Roketler
+    rockets = q("SELECT ro.name, COUNT(*) FROM launch l JOIN rocket ro USING (rocket_id) "
+                "GROUP BY ro.rocket_id ORDER BY COUNT(*) DESC LIMIT 10")
+    save("08_top_rockets.svg", hbar(
+        "En çok fırlatma yapan 10 roket tipi", "McDowell GCAT ile eşleşen yörünge fırlatmaları",
+        rockets, lambda v: tr(v), desc="Roket tiplerine göre fırlatma sayısı çubuk grafiği"))
+
+    # --- Rapor ---------------------------------------------------------------
+    peak_l = max(launches, key=lambda p: p[1])
+    peak_s = max(sats, key=lambda p: p[1])
+    worst_a = airlines[0]
+    best_a = airlines[-1]
+    w = {l: d for l, d, _ in weather_rows}
+    best_h, worst_h = min(hours, key=lambda r: r[1]), max(hours, key=lambda r: r[1])
+
+    md = f"""# Aerospace SQL: rapor
+
+`aerospace.db` üzerinden `scripts/make_report.py` ile üretilir. Veri kaynakları ve sınırlamalar için [README](../README.md).
+
+## Veri özeti
+
+| Havacılık | | Uzay | |
+|---|---|---|---|
+| Havalimanı | {tr(kpi['airports'])} | Fırlatma | {tr(kpi['launches'])} |
+| Rota | {tr(kpi['routes'])} | Uydu (yük) | {tr(kpi['satellites'])} |
+| Uçuş (NYC, 2013) | {tr(kpi['flights'])} | | |
+
+## Uzay
+
+![Yıllık fırlatma](figures/01_launches_per_year.svg)
+
+![Yıllık uydu](figures/02_satellites_per_year.svg)
+
+- Yıllık fırlatma sayısı {peak_l[0]} yılında {tr(peak_l[1])} ile, fırlatılan uydu sayısı ise {peak_s[0]} yılında {tr(peak_s[1])} ile zirve yaptı. Uydu sayısının fırlatmadan çok daha hızlı artması, tek fırlatmada çok sayıda küçük uydu (kümeler) taşınmasından gelir.
+- Fırlatmaların çoğu `LEO` ve `SSO` yörüngelerine gider.
+
+![Yörünge sınıfı](figures/07_orbit_classes.svg)
+
+![Roketler](figures/08_top_rockets.svg)
+
+Roket sayıları yalnızca GCAT ile eşleşen fırlatmaları kapsar; yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur.
+
+## Havacılık
+
+![Havalimanları](figures/06_top_airports.svg)
+
+## Gecikme analizi (New York, 2013)
+
+Genel ortalama kalkış gecikmesi {tr(kpi['avg_delay'], 1)} dk, iptal oranı %{tr(kpi['cancel_pct'], 1)}.
+
+![Havayolu gecikmesi](figures/03_airline_delay.svg)
+
+- En yüksek ortalama gecikme **{worst_a[0]}** ({tr(worst_a[1], 1)} dk), en düşüğü **{best_a[0]}** ({tr(best_a[1], 1)} dk).
+
+![Saate göre gecikme](figures/04_delay_by_hour.svg)
+
+- Gecikme gün içinde birikir: en düşük {best_h[0]:02d}:00 grubu ({tr(best_h[1], 1)} dk), en yüksek {worst_h[0]:02d}:00 grubu ({tr(worst_h[1], 1)} dk).
+
+![Hava koşulu](figures/05_weather_delay.svg)
+
+- Yağışsız saatlerde ortalama {tr(w['Yağış yok'], 1)} dk, yoğun yağışta {tr(w['Yoğun yağış'], 1)} dk. Görüşü 1 milin altında olan saatlerde {tr(w['Görüş < 1 mil'], 1)} dk.
+
+### Dikkat
+
+- Bu bir gözlem verisi: hava koşulu ile gecikme birlikte değişir, ama tek başına nedeni gösterdiği söylenemez (yoğun saat, mevsim ve havayolu etkileri karışır).
+- Hava gözlemi planlanan kalkış saatinin saat başına göre eşleşir; yağış ve görüş grupları aynı uçuşları farklı kesitlerden gösterir, toplanmamalıdır.
+- Uçuş verisi tek yıl (2013) ve yalnızca New York çıkışlıdır; sonuçlar başka havalimanlarına genellenmez.
+"""
+    OUT.mkdir(exist_ok=True)
+    (OUT / "REPORT.md").write_text(md, encoding="utf-8")
+    print("  yazıldı: reports/REPORT.md")
+
+
+if __name__ == "__main__":
+    main()

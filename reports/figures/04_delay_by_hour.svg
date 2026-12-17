@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 328" width="720" height="328" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Günün saatine göre ortalama kalkış gecikmesi">
+<title>Günün saatine göre ortalama kalkış gecikmesi</title><desc>Saate göre ortalama gecikme sütun grafiği</desc>
+<rect width="720" height="328" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Günün saatine göre ortalama kalkış gecikmesi</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Planlanan kalkış saati, New York çıkışlı 2013 uçuşları</text>
+<line x1="56" y1="284.0" x2="700" y2="284.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="288.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="56" y1="210.7" x2="700" y2="210.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="214.7" font-size="11" fill="#666666" text-anchor="end" font-weight="400">10</text>
+<line x1="56" y1="137.3" x2="700" y2="137.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="141.3" font-size="11" fill="#666666" text-anchor="end" font-weight="400">20</text>
+<line x1="56" y1="64.0" x2="700" y2="64.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="68.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">30</text>
+<line x1="56" y1="284.0" x2="700" y2="284.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M60.9,284.0 v-5.0 h24.0 v5.0 z" fill="#257de0"/>
+<text x="72.9" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">05</text>
+<text x="72.9" y="273.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">0,7</text>
+<path d="M94.8,284.0 V276.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="106.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">06</text>
+<path d="M128.7,284.0 V274.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="140.7" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">07</text>
+<path d="M162.6,284.0 V257.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="174.6" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">08</text>
+<path d="M196.5,284.0 V254.4 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="208.5" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">09</text>
+<path d="M230.4,284.0 V240.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="242.4" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10</text>
+<path d="M264.3,284.0 V235.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="276.3" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">11</text>
+<path d="M298.2,284.0 V224.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="310.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">12</text>
+<path d="M332.1,284.0 V204.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="344.1" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">13</text>
+<path d="M366.0,284.0 V186.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="378.0" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">14</text>
+<path d="M399.9,284.0 V164.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="411.9" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">15</text>
+<path d="M433.8,284.0 V150.4 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="445.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">16</text>
+<path d="M467.7,284.0 V133.3 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="479.7" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">17</text>
+<path d="M501.6,284.0 V133.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="513.6" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">18</text>
+<path d="M535.5,284.0 V106.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="547.5" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">19</text>
+<text x="547.5" y="96.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">24,8</text>
+<path d="M569.4,284.0 V109.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="581.4" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">20</text>
+<path d="M603.3,284.0 V110.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="615.3" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">21</text>
+<path d="M637.2,284.0 V150.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="649.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">22</text>
+<path d="M671.1,284.0 V185.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="683.1" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">23</text>
+<text x="378.0" y="320.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">planlanan kalkış saati (yerel)</text>
+</svg>
