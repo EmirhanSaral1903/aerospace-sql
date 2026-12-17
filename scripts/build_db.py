@@ -33,6 +33,7 @@ def main() -> None:
         # index ve view'lar veri yüklendikten sonra kurulur
         conn.executescript((ROOT / "sql" / "04_views_indexes.sql").read_text(encoding="utf-8"))
         conn.execute("ANALYZE")
+        conn.executescript((ROOT / "sql" / "05_triggers.sql").read_text(encoding="utf-8"))
 
         for table in TABLES:
             count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]

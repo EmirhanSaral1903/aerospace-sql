@@ -21,12 +21,14 @@ aerospace-sql/
 │   ├── 01_schema.sql      # tablolar ve constraint'ler
 │   ├── 02_seed.sql        # küçük örnek veri
 │   ├── 03_queries.sql     # analiz sorguları
-│   └── 04_views_indexes.sql  # view'lar ve ek index'ler
+│   ├── 04_views_indexes.sql  # view'lar ve ek index'ler
+│   └── 05_triggers.sql    # doğrulama, otomatik durum ve denetim trigger'ları
 ├── data/                  # indirilen ham veri (git'e eklenmez)
 ├── scripts/
 │   ├── download_data.py   # ham veriyi indirir
 │   ├── load_data.py       # ham veriyi tablolara yükler
-│   └── build_db.py        # veritabanını sıfırdan kurar
+│   ├── build_db.py        # veritabanını sıfırdan kurar
+│   └── test_triggers.py   # trigger testleri (veriyi değiştirmez)
 └── README.md
 ```
 
@@ -53,6 +55,27 @@ python scripts/build_db.py
 | `v_country_profile` | ülke başına havalimanı, havayolu ve fırlatma üssü sayısı |
 
 Ek index'ler (`iata_code`, `country_id`, `orbit_class`, `operator_id`, `launch_site_id`, `flight.status`) çoğunlukla filtre sorgularını tarama yerine aramaya çevirir. Örnek: `flight` tablosunda `status = 'cancelled'` sayımı 265 ms'den 3,6 ms'ye düştü. `landed` gibi çok yaygın değerlerde kazanç küçüktür (~48 ms).
+
+## Trigger'lar
+
+`sql/05_triggers.sql` veri yüklendikten sonra kurulur, böylece 336 bin uçuşluk toplu yükleme yavaşlamaz.
+
+| Trigger | Ne yapar |
+|---|---|
+| `trg_flight_validate_insert/update` | planlanan varış kalkıştan sonra olmalı, tarihler geçerli olmalı; iptal uçuşun gerçek saati olamaz; `landed` uçuşun varış saati zorunlu |
+| `trg_flight_auto_status` | gerçek kalkış saati girilince `departed`, gerçek varış saati girilince `landed` yapar |
+| `trg_flight_status_audit` | durum değişikliklerini `flight_audit` tablosuna yazar |
+| `trg_launch_validate_insert/update` | `launch_date` geçerli bir tarih olmalı |
+| `trg_rocket_protect_delete` | fırlatması olan roket silinemez |
+| `trg_airport_protect_delete` | rotası olan havalimanı silinemez |
+
+Test için:
+
+```powershell
+python scripts/test_triggers.py
+```
+
+Her test bir transaction içinde çalışır ve geri alınır, veritabanı değişmez.
 
 ## Veri kaynakları
 
@@ -85,5 +108,5 @@ Notlar:
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
 - [ ] Fırlatma başarı oranı analizi
 - [x] View ve index'ler (`04_views_indexes.sql`)
-- [ ] Trigger'lar (örn. rota ve uçuş tutarlılık kontrolleri)
+- [x] Trigger'lar (`05_triggers.sql`, testler: `scripts/test_triggers.py`)
 - [ ] Uçak tipi eşleşmesi (`tailnum`) ve hava durumu etkisi
