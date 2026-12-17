@@ -20,9 +20,12 @@ aerospace-sql/
 ├── sql/
 │   ├── 01_schema.sql      # tablolar ve constraint'ler
 │   ├── 02_seed.sql        # küçük örnek veri
-│   └── 03_queries.sql     # analiz sorguları
+│   ├── 03_queries.sql     # analiz sorguları
+│   └── 04_views_indexes.sql  # view'lar ve ek index'ler
 ├── data/                  # indirilen ham veri (git'e eklenmez)
 ├── scripts/
+│   ├── download_data.py   # ham veriyi indirir
+│   ├── load_data.py       # ham veriyi tablolara yükler
 │   └── build_db.py        # veritabanını sıfırdan kurar
 └── README.md
 ```
