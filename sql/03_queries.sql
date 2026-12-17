@@ -141,3 +141,20 @@ WHERE f.actual_arr IS NOT NULL
 GROUP BY r.origin_id, r.destination_id
 ORDER BY flights DESC
 LIMIT 10;
+
+-- ======================= View kullanan sorgular (04_views_indexes.sql) =======================
+
+-- 15) En çok geciken havayolları (15 dk+ gecikme oranına göre)
+SELECT * FROM v_airline_delay_stats ORDER BY delayed_15_pct DESC LIMIT 5;
+
+-- 16) Havayolu sayısı en fazla olan ülkeler ve fırlatma üsleri
+SELECT * FROM v_country_profile ORDER BY airlines DESC LIMIT 10;
+
+-- 17) En çok uydu taşıyan 5 fırlatma
+SELECT launch_date, rocket, launch_site, satellites
+FROM v_launch_detail
+ORDER BY satellites DESC
+LIMIT 5;
+
+-- 18) Son 5 yılın uzay faaliyeti
+SELECT * FROM v_yearly_space_activity ORDER BY year DESC LIMIT 5;

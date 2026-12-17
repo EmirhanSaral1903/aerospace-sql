@@ -57,8 +57,8 @@ def load_aviation(conn, country_by_name):
             continue
         iata = _none(r[3])
         iata = iata if iata and len(iata) == 2 and r[7] == "Y" else None   # yalnızca aktif havayolları
-        conn.execute("INSERT OR IGNORE INTO operator (name, type, iata_code) VALUES (?, 'airline', ?)",
-                     (name, iata))
+        conn.execute("INSERT OR IGNORE INTO operator (name, type, iata_code, country_id) "
+                     "VALUES (?, 'airline', ?, ?)", (name, iata, country_by_name.get(r[6])))
         if iata:   # aynı adlı eski kayıt önce eklendiyse IATA kodunu tamamla
             conn.execute("UPDATE operator SET iata_code=? WHERE name=? AND type='airline' "
                          "AND iata_code IS NULL", (iata, name))

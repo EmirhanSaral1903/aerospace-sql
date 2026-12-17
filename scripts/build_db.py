@@ -30,6 +30,10 @@ def main() -> None:
             print("data/raw bulunamadı, örnek veri yükleniyor...")
             conn.executescript((ROOT / "sql" / "02_seed.sql").read_text(encoding="utf-8"))
 
+        # index ve view'lar veri yüklendikten sonra kurulur
+        conn.executescript((ROOT / "sql" / "04_views_indexes.sql").read_text(encoding="utf-8"))
+        conn.execute("ANALYZE")
+
         for table in TABLES:
             count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
             print(f"{table:14} {count:>7} satır")

@@ -36,6 +36,21 @@ python scripts/build_db.py
 
 İlk komut ham veriyi `data/raw` altına indirir, ikincisi `aerospace.db` dosyasını kurup gerçek veriyi yükler. `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır.
 
+## View'lar ve index'ler
+
+`sql/04_views_indexes.sql`, `build_db.py` tarafından veri yüklendikten sonra çalıştırılır ve ardından `ANALYZE` yapılır.
+
+| View | Ne verir |
+|---|---|
+| `v_flight_detail` | uçuş + havayolu + kalkış/varış IATA + gecikme dakikaları |
+| `v_airline_delay_stats` | havayolu bazında uçuş sayısı, iptal oranı, ortalama gecikme, 15 dk+ gecikme oranı |
+| `v_airport_connectivity` | havalimanı başına giden/gelen rota ve farklı varış sayısı |
+| `v_launch_detail` | fırlatma + roket + üs + sonuç + uydu sayısı |
+| `v_yearly_space_activity` | yıllık fırlatma, uydu ve bilinen başarısızlık sayısı |
+| `v_country_profile` | ülke başına havalimanı, havayolu ve fırlatma üssü sayısı |
+
+Ek index'ler (`iata_code`, `country_id`, `orbit_class`, `operator_id`, `launch_site_id`, `flight.status`) çoğunlukla filtre sorgularını tarama yerine aramaya çevirir. Örnek: `flight` tablosunda `status = 'cancelled'` sayımı 265 ms'den 3,6 ms'ye düştü. `landed` gibi çok yaygın değerlerde kazanç küçüktür (~48 ms).
+
 ## Veri kaynakları
 
 | Kaynak | İçerik | Tablolar |
@@ -66,5 +81,6 @@ Notlar:
 - [x] Roket verisi ve fırlatma sonuçları (McDowell GCAT)
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
 - [ ] Fırlatma başarı oranı analizi
-- [ ] View, index ve trigger'lar
+- [x] View ve index'ler (`04_views_indexes.sql`)
+- [ ] Trigger'lar (örn. rota ve uçuş tutarlılık kontrolleri)
 - [ ] Uçak tipi eşleşmesi (`tailnum`) ve hava durumu etkisi
