@@ -136,3 +136,7 @@ Notlar:
 - [x] Trigger'lar (`05_triggers.sql`, testler: `scripts/test_triggers.py`)
 - [x] Uçak tipi eşleşmesi (`tailnum`, sorgu 19-21)
 - [x] Hava durumunun gecikmeye etkisi (`weather_observation`, `v_flight_weather`, sorgu 22-25)
+
+## Lisans
+
+Kod [MIT](LICENSE) lisansıyla dağıtılır. Üçüncü taraf veri, görsel ve kütüphaneler kendi lisanslarına tabidir.
