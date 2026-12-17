@@ -74,6 +74,23 @@ CREATE TABLE flight (
                      CHECK (status IN ('scheduled', 'departed', 'landed', 'cancelled', 'diverted'))
 );
 
+-- Saatlik hava gözlemi (ABD birimleri: °F, mph, inç, mil, mb). observed_at yerel saatin saat başıdır.
+CREATE TABLE weather_observation (
+    weather_id      INTEGER PRIMARY KEY,
+    airport_id      INTEGER NOT NULL REFERENCES airport(airport_id),
+    observed_at     TEXT NOT NULL,   -- 'YYYY-MM-DDTHH:00', yerel saat
+    temp_f          REAL,
+    dewpoint_f      REAL,
+    humidity_pct    REAL CHECK (humidity_pct BETWEEN 0 AND 100),
+    wind_dir_deg    INTEGER CHECK (wind_dir_deg BETWEEN 0 AND 360),
+    wind_speed_mph  REAL CHECK (wind_speed_mph >= 0),
+    wind_gust_mph   REAL CHECK (wind_gust_mph >= 0),
+    precip_in       REAL CHECK (precip_in >= 0),
+    pressure_mb     REAL,
+    visibility_mi   REAL CHECK (visibility_mi >= 0),
+    UNIQUE (airport_id, observed_at)
+);
+
 -- Uzay ------------------------------------------------------------------
 
 CREATE TABLE launch_site (

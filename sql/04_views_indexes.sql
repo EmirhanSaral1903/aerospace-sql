@@ -106,3 +106,27 @@ SELECT c.iso_code,
        (SELECT COUNT(*) FROM operator o    WHERE o.country_id = c.country_id AND o.type = 'airline') AS airlines,
        (SELECT COUNT(*) FROM launch_site s WHERE s.country_id = c.country_id) AS launch_sites
 FROM country c;
+
+-- Uçuş + kalkış havalimanındaki, planlanan kalkış saatine ait hava gözlemi
+-- (gözlem yoksa hava sütunları NULL; kalkış saatinin saat başı gözlemiyle eşleşir)
+CREATE VIEW IF NOT EXISTS v_flight_weather AS
+SELECT f.flight_id,
+       f.flight_number,
+       o.name       AS airline,
+       oa.iata_code AS origin,
+       f.scheduled_dep,
+       f.status,
+       ROUND((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440, 1) AS dep_delay_min,
+       w.temp_f,
+       w.wind_speed_mph,
+       w.wind_gust_mph,
+       w.precip_in,
+       w.visibility_mi,
+       w.pressure_mb
+FROM flight f
+JOIN route r    ON r.route_id = f.route_id
+JOIN operator o ON o.operator_id = r.operator_id
+JOIN airport oa ON oa.airport_id = r.origin_id
+LEFT JOIN weather_observation w
+       ON w.airport_id = r.origin_id
+      AND w.observed_at = substr(f.scheduled_dep, 1, 13) || ':00';   -- 'YYYY-MM-DDTHH' + ':00' (strftime'dan ~3 kat hızlı)

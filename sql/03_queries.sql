@@ -190,3 +190,53 @@ JOIN aircraft ac ON ac.aircraft_id = f.aircraft_id
 WHERE f.actual_dep IS NOT NULL AND ac.year_built IS NOT NULL
 GROUP BY decade
 ORDER BY decade;
+
+-- ======================= Hava durumu etkisi (v_flight_weather) =======================
+
+-- 22) Yağış durumuna göre gecikme ve iptal oranı
+SELECT CASE WHEN precip_in IS NULL THEN 'veri yok'
+            WHEN precip_in = 0     THEN 'yağış yok'
+            WHEN precip_in < 0.1   THEN 'hafif (<0.1 in)'
+            ELSE 'yoğun (>=0.1 in)' END AS precipitation,
+       COUNT(*) AS flights,
+       ROUND(AVG(dep_delay_min), 1) AS avg_dep_delay_min,
+       ROUND(100.0 * SUM(status = 'cancelled') / COUNT(*), 1) AS cancelled_pct
+FROM v_flight_weather
+GROUP BY precipitation
+ORDER BY avg_dep_delay_min;
+
+-- 23) Görüş mesafesine göre gecikme ve iptal oranı
+SELECT CASE WHEN visibility_mi IS NULL THEN 'veri yok'
+            WHEN visibility_mi < 1  THEN '< 1 mil'
+            WHEN visibility_mi < 5  THEN '1-5 mil'
+            WHEN visibility_mi < 10 THEN '5-10 mil'
+            ELSE '10 mil (açık)' END AS visibility,
+       COUNT(*) AS flights,
+       ROUND(AVG(dep_delay_min), 1) AS avg_dep_delay_min,
+       ROUND(100.0 * SUM(status = 'cancelled') / COUNT(*), 1) AS cancelled_pct
+FROM v_flight_weather
+GROUP BY visibility
+ORDER BY MIN(COALESCE(visibility_mi, 99));
+
+-- 24) Rüzgâr hızına göre ortalama gecikme (10 mph'lik gruplar)
+SELECT CAST(wind_speed_mph / 10 AS INTEGER) * 10 AS wind_from_mph,
+       COUNT(*) AS flights,
+       ROUND(AVG(dep_delay_min), 1) AS avg_dep_delay_min
+FROM v_flight_weather
+WHERE wind_speed_mph IS NOT NULL
+GROUP BY wind_from_mph
+HAVING flights > 500
+ORDER BY wind_from_mph;
+
+-- 25) Gece don riski: sıcaklık bandına göre iptal oranı ve gecikme
+SELECT CASE WHEN temp_f < 32 THEN 'donma altı (<32°F)'
+            WHEN temp_f < 60 THEN 'serin (32-60°F)'
+            WHEN temp_f < 80 THEN 'ılık (60-80°F)'
+            ELSE 'sıcak (>=80°F)' END AS temperature,
+       COUNT(*) AS flights,
+       ROUND(AVG(dep_delay_min), 1) AS avg_dep_delay_min,
+       ROUND(100.0 * SUM(status = 'cancelled') / COUNT(*), 1) AS cancelled_pct
+FROM v_flight_weather
+WHERE temp_f IS NOT NULL
+GROUP BY temperature
+ORDER BY MIN(temp_f);

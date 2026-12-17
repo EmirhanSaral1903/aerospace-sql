@@ -48,6 +48,7 @@ python scripts/build_db.py
 | View | Ne verir |
 |---|---|
 | `v_flight_detail` | uçuş + havayolu + kalkış/varış IATA + uçak tipi + gecikme dakikaları |
+| `v_flight_weather` | uçuş + kalkış havalimanındaki saatlik hava (yağış, görüş, rüzgâr, sıcaklık) |
 | `v_aircraft_type_stats` | uçak tipi başına uçak sayısı, uçuş sayısı, ortalama gecikme ve yaş |
 | `v_airline_delay_stats` | havayolu bazında uçuş sayısı, iptal oranı, ortalama gecikme, 15 dk+ gecikme oranı |
 | `v_airport_connectivity` | havalimanı başına giden/gelen rota ve farklı varış sayısı |
@@ -86,9 +87,10 @@ Her test bir transaction içinde çalışır ve geri alınır, veritabanı deği
 | [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
 | [nycflights13](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) | 2013'te New York (JFK, LGA, EWR) çıkışlı 336.776 uçuş | `flight`, `route` |
 | [nycflights13 planes](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/planes.csv) | 3.322 uçak: kuyruk no, tip, koltuk, yıl, motor | `aircraft`, `aircraft_type` |
+| [nycflights13 weather](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/weather.csv) | JFK, LGA, EWR saatlik hava gözlemi (26.112 satır) | `weather_observation` |
 | [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
 
-Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 336 bin uçuş, 3.322 uçak.
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 336 bin uçuş, 3.322 uçak, 26 bin saatlik hava gözlemi.
 
 Notlar:
 - Fırlatmalar SATCAT'tan gelir, GCAT ile uluslararası fırlatma kodu (`1975-080`) üzerinden eşleşir. 7.012 fırlatmanın 6.645'i eşleşti; kalan 367'si (çoğunlukla 1957-62 arası Yunan harfli kodlar) `rocket_id` boş, `outcome = 'unknown'` kalır.
@@ -98,6 +100,8 @@ Notlar:
 - Havayolu eşleşmesi IATA koduyla yapılır (`operator.iata_code`, yalnızca OpenFlights'ta aktif işaretli olanlar). İsimler OpenFlights'tan gelir: `EV` "Atlantic Southeast Airlines", `9E` "Pinnacle Airlines" görünür (2013'te ExpressJet ve Endeavor Air'e karşılık gelir).
 - Uçuşlar uçaklara kuyruk numarasıyla (`tailnum`) bağlanır: `flight.aircraft_id` → `aircraft` → `aircraft_type`. 336.776 uçuşun 284.170'i (%84) eşleşir; kalanında kuyruk no boş ya da `planes.csv`'de yok. `flight.aircraft_type_id` uçaktan türetilmiş kopyadır (sorgu kolaylığı için).
 - Tip adları kaynaktaki gibidir (`A320-232`, `737-824`); OpenFlights'tan gelen genel tip adlarıyla (`A320`) birleştirilmedi. `AIRBUS INDUSTRIE` ve `AIRBUS` tek üretici olarak `AIRBUS` altında toplandı.
+- Hava gözlemleri saat başıdır, yerel saat ve ABD birimleridir (°F, mph, inç, mil, mb). Uçuşlar kalkış havalimanındaki, planlanan kalkış saatinin saat başı gözlemiyle eşleşir (`v_flight_weather`); 1.556 uçuşun gözlemi yok. Rüzgâr hızı kaynakta bir yerde 1048 mph (imkânsız); 200 mph üstü değerler NULL yapıldı. `wind_gust_mph` çoğu saatte boş (rüzgâr hamlesi yok), `pressure_mb` ~%10 boş.
+- Gözlem, planlanan kalkış saatine göre alınır; gerçek kalkıştaki hava farklı olabilir. Korelasyon nedensellik değildir: kötü hava yaz akşamı fırtınalarıyla ve yoğun saatlerle birlikte görülebilir.
 - Koltuk sayısı kaynaktan olduğu gibi alındı; bazı değerler tuhaf (ör. JetBlue ERJ 190 için 20).
 - Uydu sahibi Celestrak'ın kısa kodudur (`US`, `CIS`, `PRC`...), `operator.name` olarak saklanır.
 - Yörünge sınıfı (`LEO`, `GEO`...) apogee/perigee/eğimden türetilmiştir.
@@ -114,4 +118,4 @@ Notlar:
 - [x] View ve index'ler (`04_views_indexes.sql`)
 - [x] Trigger'lar (`05_triggers.sql`, testler: `scripts/test_triggers.py`)
 - [x] Uçak tipi eşleşmesi (`tailnum`, sorgu 19-21)
-- [ ] Hava durumunun gecikmeye etkisi
+- [x] Hava durumunun gecikmeye etkisi (`weather_observation`, `v_flight_weather`, sorgu 22-25)

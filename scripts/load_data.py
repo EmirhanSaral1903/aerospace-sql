@@ -302,6 +302,39 @@ def load_flights(conn):
           f"uçakla eşleşen: {matched_aircraft}")
 
 
+def load_weather(conn):
+    """nycflights13 weather.csv: JFK/LGA/EWR saatlik gözlemleri (yerel saat, ABD birimleri).
+
+    Kaynakta bir rüzgâr hızı değeri 1048 mph gibi imkânsızdır; 200 mph üstü ölçümler NULL yapılır.
+    Aynı saat için tekrarlanan satırlarda ilki tutulur.
+    """
+    airport = dict(conn.execute("SELECT iata_code, airport_id FROM airport WHERE iata_code IN ('JFK','LGA','EWR')"))
+
+    def num(v, cast=float):
+        return None if v in ("NA", "") else cast(v)
+
+    def wind(v):
+        x = num(v)
+        return None if x is not None and x > 200 else x
+
+    loaded = 0
+    with open(RAW / "weather.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["origin"] not in airport:
+                continue
+            observed = f"{int(r['year']):04d}-{int(r['month']):02d}-{int(r['day']):02d}T{int(r['hour']):02d}:00"
+            cur = conn.execute(
+                "INSERT OR IGNORE INTO weather_observation (airport_id, observed_at, temp_f, dewpoint_f, "
+                "humidity_pct, wind_dir_deg, wind_speed_mph, wind_gust_mph, precip_in, pressure_mb, visibility_mi) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (airport[r["origin"]], observed, num(r["temp"]), num(r["dewp"]), num(r["humid"]),
+                 num(r["wind_dir"], lambda x: int(float(x))), wind(r["wind_speed"]), wind(r["wind_gust"]),
+                 num(r["precip"]), num(r["pressure"]), num(r["visib"])),
+            )
+            loaded += cur.rowcount
+    print(f"  hava gözlemi: {loaded}")
+
+
 def load_all(conn):
     country_by_name, country_ids = load_countries(conn)
     load_aviation(conn, country_by_name)
@@ -310,3 +343,5 @@ def load_all(conn):
         load_rockets(conn)
     if (RAW / "flights.csv").exists():
         load_flights(conn)
+    if (RAW / "weather.csv").exists():
+        load_weather(conn)
