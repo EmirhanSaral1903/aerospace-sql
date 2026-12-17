@@ -41,6 +41,16 @@ CREATE TABLE aircraft_type (
     UNIQUE (manufacturer, model)
 );
 
+-- Tek tek uçaklar (kuyruk numarasıyla); tipe aircraft_type_id ile bağlanır
+CREATE TABLE aircraft (
+    aircraft_id      INTEGER PRIMARY KEY,
+    tailnum          TEXT NOT NULL UNIQUE,
+    aircraft_type_id INTEGER NOT NULL REFERENCES aircraft_type(aircraft_type_id),
+    year_built       INTEGER CHECK (year_built BETWEEN 1900 AND 2100),
+    engines          INTEGER CHECK (engines >= 0),
+    engine_type      TEXT
+);
+
 CREATE TABLE route (
     route_id        INTEGER PRIMARY KEY,
     operator_id     INTEGER NOT NULL REFERENCES operator(operator_id),
@@ -53,7 +63,8 @@ CREATE TABLE route (
 CREATE TABLE flight (
     flight_id        INTEGER PRIMARY KEY,
     route_id         INTEGER NOT NULL REFERENCES route(route_id),
-    aircraft_type_id INTEGER REFERENCES aircraft_type(aircraft_type_id),
+    aircraft_id      INTEGER REFERENCES aircraft(aircraft_id),
+    aircraft_type_id INTEGER REFERENCES aircraft_type(aircraft_type_id),   -- aircraft_id'den türetilir (sorgu kolaylığı)
     flight_number    TEXT NOT NULL,
     scheduled_dep    TEXT NOT NULL,   -- ISO 8601
     scheduled_arr    TEXT NOT NULL,

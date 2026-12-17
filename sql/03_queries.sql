@@ -158,3 +158,35 @@ LIMIT 5;
 
 -- 18) Son 5 yılın uzay faaliyeti
 SELECT * FROM v_yearly_space_activity ORDER BY year DESC LIMIT 5;
+
+-- ======================= Uçak tipi analizi =======================
+
+-- 19) Uçuş sayısına göre en yoğun 10 uçak tipi, ortalama gecikme ve filo yaşı
+SELECT manufacturer, model, seats, aircraft, flights, avg_dep_delay_min, avg_age_2013
+FROM v_aircraft_type_stats
+ORDER BY flights DESC
+LIMIT 10;
+
+-- 20) Havayolu başına en çok kullanılan uçak tipi (window function)
+WITH usage AS (
+    SELECT airline, aircraft_model, COUNT(*) AS flights,
+           ROW_NUMBER() OVER (PARTITION BY airline ORDER BY COUNT(*) DESC) AS rn
+    FROM v_flight_detail
+    WHERE aircraft_model IS NOT NULL
+    GROUP BY airline, aircraft_model
+)
+SELECT airline, aircraft_model, flights
+FROM usage
+WHERE rn = 1
+ORDER BY flights DESC;
+
+-- 21) Uçak yaşı ile gecikme ilişkisi: üretim yılı onyıllarına göre ortalama kalkış gecikmesi
+SELECT (ac.year_built / 10) * 10 AS decade,
+       COUNT(DISTINCT ac.aircraft_id) AS aircraft,
+       COUNT(*) AS flights,
+       ROUND(AVG((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440), 1) AS avg_dep_delay_min
+FROM flight f
+JOIN aircraft ac ON ac.aircraft_id = f.aircraft_id
+WHERE f.actual_dep IS NOT NULL AND ac.year_built IS NOT NULL
+GROUP BY decade
+ORDER BY decade;

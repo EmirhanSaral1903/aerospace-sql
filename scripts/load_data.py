@@ -198,6 +198,52 @@ def _ts(date, hhmm, delay_min=0):
     return (base + timedelta(minutes=delay_min)).strftime("%Y-%m-%dT%H:%M")
 
 
+def load_aircraft(conn):
+    """nycflights13 planes.csv: uçak tiplerini (koltuk sayısıyla) ve kuyruk numaralı uçakları yükler.
+
+    Döndürür: {tailnum: (aircraft_id, aircraft_type_id)}
+    """
+    with open(RAW / "planes.csv", encoding="utf-8", newline="") as f:
+        planes = list(csv.DictReader(f))
+    for p in planes:   # aynı üretici iki yazımla geçiyor
+        p["manufacturer"] = {"AIRBUS INDUSTRIE": "AIRBUS"}.get(p["manufacturer"], p["manufacturer"])
+
+    seats_by_type = {}
+    for p in planes:
+        if p["seats"] not in ("NA", ""):
+            seats_by_type.setdefault((p["manufacturer"], p["model"]), []).append(int(p["seats"]))
+
+    types = {}
+    for p in planes:
+        key = (p["manufacturer"], p["model"])
+        if key in types:
+            continue
+        seats = seats_by_type.get(key)
+        seats = max(set(seats), key=seats.count) if seats else None      # en sık görülen koltuk sayısı
+        conn.execute("INSERT OR IGNORE INTO aircraft_type (manufacturer, model, seats) VALUES (?,?,?)",
+                     (*key, seats))
+        conn.execute("UPDATE aircraft_type SET seats = COALESCE(seats, ?) WHERE manufacturer=? AND model=?",
+                     (seats, *key))
+        types[key] = conn.execute("SELECT aircraft_type_id FROM aircraft_type WHERE manufacturer=? AND model=?",
+                                  key).fetchone()[0]
+
+    result = {}
+    for p in planes:
+        year = None if p["year"] in ("NA", "") else int(p["year"])
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO aircraft (tailnum, aircraft_type_id, year_built, engines, engine_type) "
+            "VALUES (?,?,?,?,?)",
+            (p["tailnum"], types[(p["manufacturer"], p["model"])], year,
+             int(p["engines"]) if p["engines"] not in ("NA", "") else None,
+             None if p["engine"] in ("NA", "") else p["engine"]),
+        )
+        row = conn.execute("SELECT aircraft_id, aircraft_type_id FROM aircraft WHERE tailnum=?",
+                           (p["tailnum"],)).fetchone()
+        result[p["tailnum"]] = row
+    print(f"  uçak tipi: {len(types)}, uçak (kuyruk no): {len(result)}")
+    return result
+
+
 def load_flights(conn):
     """nycflights13 (2013, New York çıkışlı): flight tablosunu ve eksik rotaları doldurur.
 
@@ -212,7 +258,8 @@ def load_flights(conn):
     routes = {(o, a, b): r for r, o, a, b in conn.execute(
         "SELECT route_id, operator_id, origin_id, destination_id FROM route")}
 
-    loaded = skipped = 0
+    aircraft = load_aircraft(conn) if (RAW / "planes.csv").exists() else {}
+    loaded = skipped = matched_aircraft = 0
     with open(RAW / "flights.csv", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
             op, org, dst = airline.get(r["carrier"]), airport.get(r["origin"]), airport.get(r["dest"])
@@ -242,13 +289,17 @@ def load_flights(conn):
                     status = "landed"
                     act_arr = (sched_arr_dt + timedelta(minutes=int(r["arr_delay"]))).strftime("%Y-%m-%dT%H:%M")
 
+            plane = aircraft.get(r["tailnum"], (None, None))
+            matched_aircraft += plane[0] is not None
             conn.execute(
-                "INSERT INTO flight (route_id, flight_number, scheduled_dep, scheduled_arr, "
-                "actual_dep, actual_arr, status) VALUES (?,?,?,?,?,?,?)",
-                (routes[key], f"{r['carrier']}{r['flight']}", sched_dep, sched_arr, act_dep, act_arr, status),
+                "INSERT INTO flight (route_id, aircraft_id, aircraft_type_id, flight_number, scheduled_dep, "
+                "scheduled_arr, actual_dep, actual_arr, status) VALUES (?,?,?,?,?,?,?,?,?)",
+                (routes[key], plane[0], plane[1], f"{r['carrier']}{r['flight']}", sched_dep, sched_arr,
+                 act_dep, act_arr, status),
             )
             loaded += 1
-    print(f"  uçuş yüklendi: {loaded}, havalimanı/havayolu eşleşmediği için atlanan: {skipped}")
+    print(f"  uçuş yüklendi: {loaded}, havalimanı/havayolu eşleşmediği için atlanan: {skipped}, "
+          f"uçakla eşleşen: {matched_aircraft}")
 
 
 def load_all(conn):

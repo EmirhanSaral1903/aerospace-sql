@@ -12,7 +12,7 @@ import load_data  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "aerospace.db"
-TABLES = ("country", "operator", "airport", "aircraft_type", "route", "flight",
+TABLES = ("country", "operator", "airport", "aircraft_type", "aircraft", "route", "flight",
           "launch_site", "rocket", "launch", "satellite")
 
 

@@ -47,7 +47,8 @@ python scripts/build_db.py
 
 | View | Ne verir |
 |---|---|
-| `v_flight_detail` | uçuş + havayolu + kalkış/varış IATA + gecikme dakikaları |
+| `v_flight_detail` | uçuş + havayolu + kalkış/varış IATA + uçak tipi + gecikme dakikaları |
+| `v_aircraft_type_stats` | uçak tipi başına uçak sayısı, uçuş sayısı, ortalama gecikme ve yaş |
 | `v_airline_delay_stats` | havayolu bazında uçuş sayısı, iptal oranı, ortalama gecikme, 15 dk+ gecikme oranı |
 | `v_airport_connectivity` | havalimanı başına giden/gelen rota ve farklı varış sayısı |
 | `v_launch_detail` | fırlatma + roket + üs + sonuç + uydu sayısı |
@@ -84,9 +85,10 @@ Her test bir transaction içinde çalışır ve geri alınır, veritabanı deği
 | [OpenFlights](https://github.com/jpatokal/openflights) | havalimanı, havayolu, rota, uçak tipi, ülke | `airport`, `operator`, `route`, `aircraft_type`, `country` |
 | [Celestrak SATCAT](https://celestrak.org/pub/satcat.csv) | uydu kataloğu | `satellite`, `launch`, `launch_site`, `operator` |
 | [nycflights13](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/flights.csv) | 2013'te New York (JFK, LGA, EWR) çıkışlı 336.776 uçuş | `flight`, `route` |
+| [nycflights13 planes](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/planes.csv) | 3.322 uçak: kuyruk no, tip, koltuk, yıl, motor | `aircraft`, `aircraft_type` |
 | [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
 
-Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 336 bin uçuş.
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 336 bin uçuş, 3.322 uçak.
 
 Notlar:
 - Fırlatmalar SATCAT'tan gelir, GCAT ile uluslararası fırlatma kodu (`1975-080`) üzerinden eşleşir. 7.012 fırlatmanın 6.645'i eşleşti; kalan 367'si (çoğunlukla 1957-62 arası Yunan harfli kodlar) `rocket_id` boş, `outcome = 'unknown'` kalır.
@@ -94,7 +96,9 @@ Notlar:
 - `reusable` yalnızca Falcon 9, Falcon Heavy ve Starship için 1; `leo_payload_kg` boş.
 - `flight` yalnızca 2013 yılı New York çıkışlı uçuşları kapsar. Saatler yerel saattir; planlanan varış, kalkıştan önce görünürse ertesi güne alınır. Gerçek saatler plan + gecikme dakikasından hesaplanır. İptal: `cancelled`, kalkıp varışı kayıtlı olmayan: `diverted`.
 - Havayolu eşleşmesi IATA koduyla yapılır (`operator.iata_code`, yalnızca OpenFlights'ta aktif işaretli olanlar). İsimler OpenFlights'tan gelir: `EV` "Atlantic Southeast Airlines", `9E` "Pinnacle Airlines" görünür (2013'te ExpressJet ve Endeavor Air'e karşılık gelir).
-- `flight.aircraft_type_id` boş.
+- Uçuşlar uçaklara kuyruk numarasıyla (`tailnum`) bağlanır: `flight.aircraft_id` → `aircraft` → `aircraft_type`. 336.776 uçuşun 284.170'i (%84) eşleşir; kalanında kuyruk no boş ya da `planes.csv`'de yok. `flight.aircraft_type_id` uçaktan türetilmiş kopyadır (sorgu kolaylığı için).
+- Tip adları kaynaktaki gibidir (`A320-232`, `737-824`); OpenFlights'tan gelen genel tip adlarıyla (`A320`) birleştirilmedi. `AIRBUS INDUSTRIE` ve `AIRBUS` tek üretici olarak `AIRBUS` altında toplandı.
+- Koltuk sayısı kaynaktan olduğu gibi alındı; bazı değerler tuhaf (ör. JetBlue ERJ 190 için 20).
 - Uydu sahibi Celestrak'ın kısa kodudur (`US`, `CIS`, `PRC`...), `operator.name` olarak saklanır.
 - Yörünge sınıfı (`LEO`, `GEO`...) apogee/perigee/eğimden türetilmiştir.
 
@@ -109,4 +113,5 @@ Notlar:
 - [ ] Fırlatma başarı oranı analizi
 - [x] View ve index'ler (`04_views_indexes.sql`)
 - [x] Trigger'lar (`05_triggers.sql`, testler: `scripts/test_triggers.py`)
-- [ ] Uçak tipi eşleşmesi (`tailnum`) ve hava durumu etkisi
+- [x] Uçak tipi eşleşmesi (`tailnum`, sorgu 19-21)
+- [ ] Hava durumunun gecikmeye etkisi

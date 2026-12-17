@@ -7,6 +7,9 @@ CREATE INDEX IF NOT EXISTS idx_airport_country  ON airport(country_id);
 CREATE INDEX IF NOT EXISTS idx_satellite_orbit  ON satellite(orbit_class);
 CREATE INDEX IF NOT EXISTS idx_satellite_op     ON satellite(operator_id);
 CREATE INDEX IF NOT EXISTS idx_launch_site      ON launch(launch_site_id);
+CREATE INDEX IF NOT EXISTS idx_flight_aircraft  ON flight(aircraft_id);
+CREATE INDEX IF NOT EXISTS idx_flight_acft_type ON flight(aircraft_type_id);
+CREATE INDEX IF NOT EXISTS idx_aircraft_type    ON aircraft(aircraft_type_id);
 -- Uçuşların çoğu 'landed'; ANALYZE sonrası planlayıcı nadir değerlerde (cancelled, diverted) bu index'i seçer
 CREATE INDEX IF NOT EXISTS idx_flight_status    ON flight(status);
 
@@ -21,13 +24,34 @@ SELECT f.flight_id,
        da.iata_code  AS destination,
        f.scheduled_dep,
        f.status,
+       ac.tailnum,
+       at.manufacturer AS aircraft_manufacturer,
+       at.model        AS aircraft_model,
+       at.seats        AS aircraft_seats,
        ROUND((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440, 1) AS dep_delay_min,
        ROUND((julianday(f.actual_arr) - julianday(f.scheduled_arr)) * 1440, 1) AS arr_delay_min
 FROM flight f
 JOIN route r    ON r.route_id = f.route_id
 JOIN operator o ON o.operator_id = r.operator_id
 JOIN airport oa ON oa.airport_id = r.origin_id
-JOIN airport da ON da.airport_id = r.destination_id;
+JOIN airport da ON da.airport_id = r.destination_id
+LEFT JOIN aircraft ac      ON ac.aircraft_id = f.aircraft_id
+LEFT JOIN aircraft_type at ON at.aircraft_type_id = f.aircraft_type_id;
+
+-- Uçak tipi bazında özet: filodaki uçak sayısı, uçuş sayısı, ortalama gecikme, ortalama uçak yaşı (2013'e göre)
+CREATE VIEW IF NOT EXISTS v_aircraft_type_stats AS
+SELECT at.aircraft_type_id,
+       at.manufacturer,
+       at.model,
+       at.seats,
+       COUNT(DISTINCT f.aircraft_id)                                   AS aircraft,
+       COUNT(f.flight_id)                                              AS flights,
+       ROUND(AVG((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440), 1) AS avg_dep_delay_min,
+       ROUND(AVG(2013 - ac.year_built), 1)                             AS avg_age_2013
+FROM aircraft_type at
+JOIN flight f         ON f.aircraft_type_id = at.aircraft_type_id
+JOIN aircraft ac      ON ac.aircraft_id = f.aircraft_id
+GROUP BY at.aircraft_type_id;
 
 -- Havayolu bazında özet: uçuş sayısı, iptal oranı, ortalama gecikme, 15 dk+ gecikme oranı
 CREATE VIEW IF NOT EXISTS v_airline_delay_stats AS
