@@ -1,3 +1,7 @@
-# Yalnızca 2023 uçuş verisini .rda -> CSV çevirmek için (scripts/convert_rda.py). Projenin geri kalanı standart Python kullanır.
+# İsteğe bağlı: 2023 verisini çevirmek (convert_rda.py) ve gecikme tahmini (predict_delay.py) için. Projenin geri kalanı standart Python kullanır.
 pyreadr
 pandas
+
+# Gecikme tahmini (scripts/predict_delay.py) için
+scikit-learn
+numpy

@@ -26,7 +26,7 @@ Tüm grafikler ve bulgular: [`reports/REPORT.md`](reports/REPORT.md).
 ## Teknoloji
 
 - SQLite (kurulum gerektirmez, tek dosya)
-- Python 3.10+ ile veri yükleme, test ve rapor (standart kütüphane; yalnızca 2023 verisini çevirmek için isteğe bağlı `pyreadr` + `pandas`, bkz. `requirements-optional.txt`)
+- Python 3.10+ ile veri yükleme, test ve rapor (standart kütüphane; yalnızca 2023 verisini çevirmek için isteğe bağlı `pyreadr` + `pandas`, bkz. `requirements-optional.txt`; gecikme tahmini için `scikit-learn` + `numpy`)
 
 ## Yapı
 
@@ -47,8 +47,9 @@ aerospace-sql/
 │   ├── build_db.py        # veritabanını sıfırdan kurar
 │   ├── test_triggers.py   # trigger testleri (veriyi değiştirmez)
 │   ├── run_queries.py     # 03_queries.sql'deki her sorguyu çalıştırır (hata denetimi)
-│   └── make_report.py     # grafik (SVG) ve rapor üretir
-├── reports/               # üretilen rapor (REPORT.md) ve grafikler
+│   ├── make_report.py     # grafik (SVG) ve rapor üretir
+│   └── predict_delay.py   # gecikme tahmini (scikit-learn, isteğe bağlı)
+├── reports/               # üretilen raporlar (REPORT.md, PREDICTION.md) ve grafikler
 └── README.md
 ```
 
@@ -81,6 +82,15 @@ Ardından `aerospace.db` dosyasını herhangi bir SQLite aracıyla (DB Browser f
 
 ```powershell
 python scripts/make_report.py
+```
+
+## Gecikme tahmini
+
+[`reports/PREDICTION.md`](reports/PREDICTION.md): `v_flight_features` view'ından kalkış gecikmesinin 15 dakikayı aşıp aşmayacağını tahmin eden gradient boosting modeli. 2013 ile eğitip 2023'te test etmek ROC-AUC 0,66 verir (yalnızca saate bakan referans: 0,64); 2023 içinde rastgele bölmede 0,76. Aradaki fark hem 10 yıllık kaymadan hem de rastgele bölmede aynı günün uçuşlarının eğitim ve testte birlikte bulunmasından gelir (ayrıntı raporda). Yeniden üretmek için:
+
+```powershell
+pip install -r requirements-optional.txt
+python scripts/predict_delay.py
 ```
 
 ## View'lar ve index'ler
@@ -168,6 +178,7 @@ Notlar:
 - [x] Rota mesafesi analizi: büyük daire mesafesi, mesafe-gecikme ilişkisi, üs-havalimanı mesafesi (sorgu 34-39)
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
 - [ ] Fırlatma başarı oranı analizi
+- [x] Gecikme tahmini (`v_flight_features`, `scripts/predict_delay.py`, sorgu 40)
 - [x] View ve index'ler (`04_views_indexes.sql`)
 - [x] Trigger'lar (`05_triggers.sql`, testler: `scripts/test_triggers.py`)
 - [x] Uçak tipi eşleşmesi (`tailnum`, sorgu 19-21)

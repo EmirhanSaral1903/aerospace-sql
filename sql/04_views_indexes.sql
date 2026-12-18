@@ -216,3 +216,40 @@ SELECT ls.launch_site_id,
 FROM launch_site ls
 LEFT JOIN country c ON c.country_id = ls.country_id
 LEFT JOIN airport a ON a.airport_id = ls.nearest_airport_id;
+
+-- Gecikme tahmini için özellik tablosu: yalnızca kalkıştan ÖNCE bilinen bilgiler (plan, rota, uçak, hava gözlemi,
+-- aynı havalimanı-saatteki planlı uçuş sayısı). Hedef: delayed_15 (kalkış gecikmesi > 15 dk); iptal edilenlerde NULL.
+-- Hava gözlemi, planlanan kalkış saatinin gözlemidir; gerçek bir sistemde bunun yerine tahmin (forecast) kullanılırdı.
+CREATE VIEW IF NOT EXISTS v_flight_features AS
+SELECT f.flight_id,
+       CAST(strftime('%Y', f.scheduled_dep) AS INTEGER) AS year,
+       CAST(strftime('%m', f.scheduled_dep) AS INTEGER) AS month,
+       CAST(strftime('%w', f.scheduled_dep) AS INTEGER) AS day_of_week,   -- 0 = Pazar
+       CAST(strftime('%H', f.scheduled_dep) AS INTEGER) AS hour,
+       o.name        AS airline,
+       oa.iata_code  AS origin,
+       da.iata_code  AS destination,
+       r.distance_km,
+       at.seats      AS aircraft_seats,
+       CAST(strftime('%Y', f.scheduled_dep) AS INTEGER) - ac.year_built AS aircraft_age,
+       w.temp_f,
+       w.wind_speed_mph,
+       w.wind_gust_mph,
+       w.precip_in,
+       w.visibility_mi,
+       w.pressure_mb,
+       COUNT(*) OVER (PARTITION BY r.origin_id, substr(f.scheduled_dep, 1, 13)) AS origin_hour_flights,
+       ROUND((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440, 1)  AS dep_delay_min,
+       CASE WHEN f.actual_dep IS NULL THEN NULL
+            WHEN (julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440 > 15 THEN 1
+            ELSE 0 END AS delayed_15
+FROM flight f
+JOIN route r    ON r.route_id = f.route_id
+JOIN operator o ON o.operator_id = r.operator_id
+JOIN airport oa ON oa.airport_id = r.origin_id
+JOIN airport da ON da.airport_id = r.destination_id
+LEFT JOIN aircraft ac      ON ac.aircraft_id = f.aircraft_id
+LEFT JOIN aircraft_type at ON at.aircraft_type_id = f.aircraft_type_id
+LEFT JOIN weather_observation w
+       ON w.airport_id = r.origin_id
+      AND w.observed_at = substr(f.scheduled_dep, 1, 13) || ':00';

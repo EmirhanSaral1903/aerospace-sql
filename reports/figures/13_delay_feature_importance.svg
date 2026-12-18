@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 396" width="720" height="396" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Gecikmeyi en çok ne belirliyor?">
+<title>Gecikmeyi en çok ne belirliyor?</title><desc>Permütasyon önemi</desc>
+<rect width="720" height="396" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Gecikmeyi en çok ne belirliyor?</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Değişkeni karıştırınca ROC-AUC kaybı (puan), 2013 modeli, 2023 test örneklemi</text>
+<line x1="136.2" y1="70" x2="136.2" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="136.2" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="239.0" y1="70" x2="239.0" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="239.0" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2</text>
+<line x1="341.7" y1="70" x2="341.7" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="341.7" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">4</text>
+<line x1="444.5" y1="70" x2="444.5" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="444.5" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">6</text>
+<line x1="547.2" y1="70" x2="547.2" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="547.2" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">8</text>
+<line x1="650.0" y1="70" x2="650.0" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10</text>
+<line x1="136.2" y1="70" x2="136.2" y2="356" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M136.2,76 h492.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-492.9 z" fill="#257de0"/>
+<text x="128.2" y="89.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Saat</text>
+<path d="M136.2,104 h82.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-82.5 z" fill="#257de0"/>
+<text x="128.2" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Ay</text>
+<path d="M136.2,132 h56.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-56.1 z" fill="#257de0"/>
+<text x="128.2" y="145.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Basınç</text>
+<path d="M136.2,160 h48.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-48.8 z" fill="#257de0"/>
+<text x="128.2" y="173.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Sıcaklık</text>
+<path d="M136.2,188 h28.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-28.0 z" fill="#257de0"/>
+<text x="128.2" y="201.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Görüş mesafesi</text>
+<path d="M136.2,216 h26.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-26.0 z" fill="#257de0"/>
+<text x="128.2" y="229.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Havayolu</text>
+<path d="M136.2,244 h15.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-15.8 z" fill="#257de0"/>
+<text x="128.2" y="257.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Varış havalimanı</text>
+<path d="M136.2,272 h9.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-9.6 z" fill="#257de0"/>
+<text x="128.2" y="285.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Yağış</text>
+<path d="M136.2,300 h6.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-6.8 z" fill="#257de0"/>
+<text x="128.2" y="313.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Uçak yaşı</text>
+<path d="M136.2,328 h4.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-4.1 z" fill="#257de0"/>
+<text x="128.2" y="341.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Kalkış havalimanı</text>
+<text x="639.1" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">9,67 puan</text>
+<text x="228.7" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">1,68 puan</text>
+<text x="202.3" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">1,17 puan</text>
+<text x="195.0" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">1,03 puan</text>
+<text x="174.2" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0,62 puan</text>
+<text x="172.2" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0,58 puan</text>
+<text x="162.0" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0,38 puan</text>
+<text x="155.8" y="285.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0,26 puan</text>
+<text x="153.0" y="313.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0,21 puan</text>
+<text x="150.3" y="341.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0,16 puan</text>
+</svg>

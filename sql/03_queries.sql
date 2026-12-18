@@ -372,3 +372,17 @@ SELECT launch_site, country, iata_code, airport, ROUND(distance_km) AS km
 FROM v_launch_site_airport
 ORDER BY distance_km DESC
 LIMIT 5;
+
+-- ======================= Gecikme tahmini için özellikler (v_flight_features) =======================
+
+-- 40) Aynı havalimanı-saatteki planlı uçuş sayısına (yoğunluk) göre 15 dk+ gecikme oranı
+SELECT CASE WHEN origin_hour_flights < 10 THEN '1) < 10 uçuş/saat'
+            WHEN origin_hour_flights < 20 THEN '2) 10-19 uçuş/saat'
+            WHEN origin_hour_flights < 30 THEN '3) 20-29 uçuş/saat'
+            ELSE '4) 30+ uçuş/saat' END AS congestion,
+       COUNT(*) AS flights,
+       ROUND(100.0 * AVG(delayed_15), 1) AS delayed_15_pct
+FROM v_flight_features
+WHERE delayed_15 IS NOT NULL
+GROUP BY congestion
+ORDER BY congestion;
