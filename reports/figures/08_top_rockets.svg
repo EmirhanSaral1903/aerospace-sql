@@ -14,34 +14,34 @@
 <line x1="650.0" y1="70" x2="650.0" y2="356" stroke="#e7e7e7" stroke-width="1"/>
 <text x="650.0" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">800</text>
 <line x1="109.8" y1="70" x2="109.8" y2="356" stroke="#c2c2c2" stroke-width="1"/>
-<path d="M109.8,76 h466.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-466.6 z" fill="#257de0"/>
+<path d="M109.8,76 h476.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-476.8 z" fill="#257de0"/>
 <text x="101.8" y="89.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Falcon 9</text>
-<path d="M109.8,104 h411.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-411.3 z" fill="#257de0"/>
+<path d="M109.8,104 h423.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-423.4 z" fill="#257de0"/>
 <text x="101.8" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Soyuz-U</text>
-<path d="M109.8,132 h284.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-284.3 z" fill="#257de0"/>
+<path d="M109.8,132 h297.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-297.2 z" fill="#257de0"/>
 <text x="101.8" y="145.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Kosmos 11K65M</text>
-<path d="M109.8,160 h189.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-189.1 z" fill="#257de0"/>
+<path d="M109.8,160 h197.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-197.9 z" fill="#257de0"/>
 <text x="101.8" y="173.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Voskhod 11A57</text>
-<path d="M109.8,188 h169.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-169.5 z" fill="#257de0"/>
+<path d="M109.8,188 h179.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-179.7 z" fill="#257de0"/>
 <text x="101.8" y="201.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Molniya 8K78M</text>
-<path d="M109.8,216 h97.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-97.3 z" fill="#257de0"/>
+<path d="M109.8,216 h100.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-100.0 z" fill="#257de0"/>
 <text x="101.8" y="229.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Soyuz-U-PVB</text>
-<path d="M109.8,244 h84.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-84.5 z" fill="#257de0"/>
+<path d="M109.8,244 h90.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-90.5 z" fill="#257de0"/>
 <text x="101.8" y="257.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Space Shuttle</text>
-<path d="M109.8,272 h75.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-75.7 z" fill="#257de0"/>
+<path d="M109.8,272 h81.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-81.1 z" fill="#257de0"/>
 <text x="101.8" y="285.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Kosmos 11K63</text>
-<path d="M109.8,300 h75.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-75.0 z" fill="#257de0"/>
+<path d="M109.8,300 h78.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-78.4 z" fill="#257de0"/>
 <text x="101.8" y="313.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Tsiklon-3</text>
-<path d="M109.8,328 h68.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-68.3 z" fill="#257de0"/>
+<path d="M109.8,328 h71.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-71.0 z" fill="#257de0"/>
 <text x="101.8" y="341.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Proton-K/DM-2</text>
-<text x="586.4" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">697</text>
-<text x="531.1" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">615</text>
-<text x="404.1" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">427</text>
-<text x="308.9" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">286</text>
-<text x="289.3" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">257</text>
-<text x="217.1" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150</text>
-<text x="204.3" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">131</text>
-<text x="195.5" y="285.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">118</text>
-<text x="194.8" y="313.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">117</text>
-<text x="188.1" y="341.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">107</text>
+<text x="596.6" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">712</text>
+<text x="543.2" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">633</text>
+<text x="417.0" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">446</text>
+<text x="317.7" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">299</text>
+<text x="299.5" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">272</text>
+<text x="219.8" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">154</text>
+<text x="210.3" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">140</text>
+<text x="200.9" y="285.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">126</text>
+<text x="198.2" y="313.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">122</text>
+<text x="190.8" y="341.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">111</text>
 </svg>

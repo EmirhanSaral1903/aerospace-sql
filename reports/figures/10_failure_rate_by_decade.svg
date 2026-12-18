@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 328" width="720" height="328" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Başarısız fırlatma oranı, on yıllara göre">
+<title>Başarısız fırlatma oranı, on yıllara göre</title><desc>On yıllara göre başarısız fırlatma oranı sütun grafiği</desc>
+<rect width="720" height="328" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Başarısız fırlatma oranı, on yıllara göre</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Sonucu bilinen ve bilinmeyen tüm yörünge ve derin uzay fırlatmaları (%)</text>
+<line x1="56" y1="284.0" x2="700" y2="284.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="288.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="56" y1="210.7" x2="700" y2="210.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="214.7" font-size="11" fill="#666666" text-anchor="end" font-weight="400">20</text>
+<line x1="56" y1="137.3" x2="700" y2="137.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="141.3" font-size="11" fill="#666666" text-anchor="end" font-weight="400">40</text>
+<line x1="56" y1="64.0" x2="700" y2="64.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="68.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">60</text>
+<line x1="56" y1="284.0" x2="700" y2="284.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M84.2,284.0 V88.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="96.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1950&#x27;ler</text>
+<text x="96.2" y="78.6" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">54,4%</text>
+<path d="M164.8,284.0 V230.6 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="176.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1960&#x27;ler</text>
+<text x="176.8" y="220.6" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">15,6%</text>
+<path d="M245.2,284.0 V264.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="257.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1970&#x27;ler</text>
+<text x="257.2" y="254.8" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">6,3%</text>
+<path d="M325.8,284.0 V272.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="337.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1980&#x27;ler</text>
+<text x="337.8" y="262.7" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4,2%</text>
+<path d="M406.2,284.0 V265.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="418.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1990&#x27;ler</text>
+<text x="418.2" y="255.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">6,3%</text>
+<path d="M486.8,284.0 V269.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="498.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2000&#x27;ler</text>
+<text x="498.8" y="259.8" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">5,0%</text>
+<path d="M567.2,284.0 V271.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="579.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2010&#x27;ler</text>
+<text x="579.2" y="261.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4,6%</text>
+<path d="M647.8,284.0 V273.2 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="659.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2020&#x27;ler</text>
+<text x="659.8" y="263.2" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4,0%</text>
+<text x="378.0" y="320.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">on yıl</text>
+</svg>

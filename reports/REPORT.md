@@ -6,7 +6,7 @@
 
 | Havacılık | | Uzay | |
 |---|---|---|---|
-| Havalimanı | 7.698 | Fırlatma | 7.012 |
+| Havalimanı | 7.698 | Fırlatma | 7.485 |
 | Rota | 66.928 | Uydu (yük) | 28.641 |
 | Uçuş (New York çıkışlı, 2013 + 2023) | 772.128 | | |
 
@@ -16,14 +16,21 @@
 
 ![Yıllık uydu](figures/02_satellites_per_year.svg)
 
-- Yıllık fırlatma sayısı 2025 yılında 313 ile, fırlatılan uydu sayısı ise 2025 yılında 4.495 ile zirve yaptı. Uydu sayısının fırlatmadan çok daha hızlı artması, tek fırlatmada çok sayıda küçük uydu (kümeler) taşınmasından gelir.
+- Yıllık fırlatma sayısı 2025 yılında 330 ile, fırlatılan uydu sayısı ise 2025 yılında 4.495 ile zirve yaptı. Uydu sayısının fırlatmadan çok daha hızlı artması, tek fırlatmada çok sayıda küçük uydu (kümeler) taşınmasından gelir.
 - Fırlatmaların çoğu `LEO` ve `SSO` yörüngelerine gider.
 
 ![Yörünge sınıfı](figures/07_orbit_classes.svg)
 
 ![Roketler](figures/08_top_rockets.svg)
 
-Roket sayıları yalnızca GCAT ile eşleşen fırlatmaları kapsar; yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur.
+![Fırlatma üsleri](figures/09_top_launch_sites.svg)
+
+![Başarısız fırlatma oranı](figures/10_failure_rate_by_decade.svg)
+
+- Veritabanında 508 başarısız fırlatma var; başarısızlık oranı 1950'lerde %54 iken 2020'lerde %4,0'e düştü. Sonucu bilinmeyen 26 fırlatma var.
+- Fırlatmalar SATCAT'tan, roket, üs ve sonuç bilgisi GCAT'tan gelir. SATCAT'ta yükü olmayan (çoğunlukla başarısız) GCAT fırlatmaları ayrıca eklendi.
+- Üs kodları GCAT'ın ayrıntı düzeyindedir: aynı bölgedeki farklı rampa grupları (ör. Baykonur ve GIK-5, Vandenberg ve VS) ayrı üs sayılır.
+- Üssün ülkesi, onu işleten devlettir (Sovyetler Birliği Rusya'ya bağlanır; Baykonur Kazakistan'dadır).
 
 ## Havacılık
 

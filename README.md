@@ -48,7 +48,7 @@ python scripts/build_db.py
 
 ## Rapor ve grafikler
 
-[`reports/REPORT.md`](reports/REPORT.md): 8 grafik (yıllık fırlatma ve uydu, yörünge sınıfı, roketler, havalimanları, havayolu/saat/hava koşulu gecikmeleri) ve bulguların özeti. Yeniden üretmek için (dış kütüphane gerekmez, SVG'yi doğrudan yazar):
+[`reports/REPORT.md`](reports/REPORT.md): 10 grafik (yıllık fırlatma ve uydu, yörünge sınıfı, roketler, üsler, başarısızlık oranı, havalimanları, havayolu/saat/hava koşulu gecikmeleri) ve bulguların özeti. Yeniden üretmek için (dış kütüphane gerekmez, SVG'yi doğrudan yazar):
 
 ```powershell
 python scripts/make_report.py
@@ -70,6 +70,8 @@ python scripts/make_report.py
 | `v_launch_detail` | fırlatma + roket + üs + sonuç + uydu sayısı |
 | `v_yearly_space_activity` | yıllık fırlatma, uydu ve bilinen başarısızlık sayısı |
 | `v_country_profile` | ülke başına havalimanı, havayolu ve fırlatma üssü sayısı |
+| `v_launch_site_stats` | üs başına ülke, fırlatma, başarısızlık ve başarı oranı |
+| `v_rocket_stats` | roket başına kurum, LEO/GTO kapasitesi, fırlatma, başarı oranı ve ilk/son yıl |
 
 Ek index'ler (`iata_code`, `country_id`, `orbit_class`, `operator_id`, `launch_site_id`, `flight.status`) çoğunlukla filtre sorgularını tarama yerine aramaya çevirir. Örnek: `flight` tablosunda `status = 'cancelled'` sayımı 265 ms'den 3,6 ms'ye düştü. `landed` gibi çok yaygın değerlerde kazanç küçüktür (~48 ms).
 
@@ -104,14 +106,15 @@ Her test bir transaction içinde çalışır ve geri alınır, veritabanı deği
 | [nycflights23](https://github.com/moderndive/nycflights23) | 2023'te aynı havalimanlarından 435.352 uçuş, uçak ve hava verisi (`.rda`) | `flight`, `route`, `aircraft`, `weather_observation` |
 | [nycflights13 planes](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/planes.csv) | 3.322 uçak: kuyruk no, tip, koltuk, yıl, motor | `aircraft`, `aircraft_type` |
 | [nycflights13 weather](https://vincentarelbundock.github.io/Rdatasets/csv/nycflights13/weather.csv) | JFK, LGA, EWR saatlik hava gözlemi (26.112 satır) | `weather_observation` |
-| [McDowell GCAT](https://planet4589.org/space/gcat/) `launch.tsv` | roket tipi, fırlatan kurum, fırlatma sonucu | `rocket`, `launch.rocket_id/outcome/mission_name` |
+| [McDowell GCAT](https://planet4589.org/space/gcat/) `launch`, `sites`, `lv`, `orgs` | roket tipi ve kapasitesi, fırlatan kurum, üs (ad, ülke, koordinat), fırlatma sonucu, SATCAT'ta olmayan fırlatmalar | `rocket`, `launch_site`, `launch`, `operator` |
 
-Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7 bin fırlatma, ~370 roket tipi, 772 bin uçuş (2013: 337 bin, 2023: 435 bin), 6.332 uçak, 52 bin saatlik hava gözlemi.
+Yüklenen veri: ~7.7 bin havalimanı, ~66 bin rota, ~28.6 bin uydu, ~7,5 bin fırlatma (508 başarısız), 443 roket tipi, 65 fırlatma üssü, 772 bin uçuş (2013: 337 bin, 2023: 435 bin), 6.332 uçak, 52 bin saatlik hava gözlemi.
 
 Notlar:
-- Fırlatmalar SATCAT'tan gelir, GCAT ile uluslararası fırlatma kodu (`1975-080`) üzerinden eşleşir. 7.012 fırlatmanın 6.645'i eşleşti; kalan 367'si (çoğunlukla 1957-62 arası Yunan harfli kodlar) `rocket_id` boş, `outcome = 'unknown'` kalır.
-- Fırlatma sonucu yanlıdır: yalnızca kataloglanmış bir yükü olan fırlatmalar vardır, yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur. Bu yüzden roket başarı oranları gerçeğinden yüksek çıkar.
-- `reusable` yalnızca Falcon 9, Falcon Heavy ve Starship için 1; `leo_payload_kg` boş.
+- Fırlatmalar SATCAT'tan gelir ve GCAT ile uluslararası fırlatma koduyla (`1975-080`) eşleşir; Yunan harfli 1957-62 kodları aynı gün eşit sayıda fırlatma varsa tarih ve sırayla eşlenir. GCAT'ta yörünge (`O*`) ve derin uzay (`D*`) fırlatmaları alınır, ikinci harf sonucu verir. SATCAT'ta yükü olmayan GCAT fırlatmaları (çoğunlukla başarısızlar) ayrıca eklenir; böylece başarısızlık oranları gerçekçidir (1950'lerde %54, 2020'lerde %4).
+- 9 fırlatmanın `rocket_id` alanı boştur: hepsi 1958-62 arasıdır, aynı günde sayıları eşit olmayan fırlatmalar olduğu için eşlenemedi; bu yüzden aynı fırlatma hem SATCAT hem GCAT kaydıyla iki kez geçiyor olabilir. 26 fırlatmanın sonucu `unknown`.
+- Üsler GCAT'ın ayrıntı düzeyindedir (ör. `Baykonur` ve `Baykonur (GIK-5)`, `Vandenberg` ve `Vandenberg (VS)` ayrı kayıt). Celestrak'ın kaba üs kodları (`AFETR` gibi) yalnızca GCAT eşleşmesi olmayan birkaç fırlatma için, en sık eşlendikleri GCAT üssüne taşınarak kullanıldı. Üssün ülkesi onu işleten devlettir (SSCB → Rusya, Baykonur Kazakistan'dadır).
+- `rocket.leo_payload_kg` ve `gto_payload_kg` GCAT `lv` tablosundandır (aynı adlı varyantlarda en yükseği); 301 roketin LEO, 153'ünün GTO kapasitesi var. Kurum adları GCAT `orgs` tablosundandır; sınıf C → `space_agency`, D → `military`, kalanı `company`. `reusable` yalnızca Falcon 9, Falcon Heavy ve Starship için 1.
 - `flight` iki yılı kapsar: 2013 (nycflights13) ve 2023 (nycflights23), ikisi de yalnızca New York çıkışlı. `v_flight_year_summary` yıl bazında özet verir (2023'te kalkış gecikmesi arttı, varış gecikmesi azaldı). Saatler yerel saattir; planlanan varış, kalkıştan önce görünürse ertesi güne alınır. Gerçek saatler plan + gecikme dakikasından hesaplanır. İptal: `cancelled`, kalkıp varışı kayıtlı olmayan: `diverted`.
 - Uçuşlardaki havayolu adları veri setinin kendi `airlines` tablosundan gelir ("Inc." gibi ekler atılır; `operator.iata_code` taşır). OpenFlights adları bu amaçla kullanılmadı: aynı IATA kodu orada eski havayollarına aittir (ör. `YX` = "Midwest Airlines", `9E` = "Pinnacle"). Bu yüzden `operator` tablosunda aynı havayolu için OpenFlights'tan gelen (rotalı) ve uçuş setinden gelen (uçuşlu) iki ayrı kayıt olabilir; ikisi birleştirilmedi.
 - İki yılın havayolu listesi aynı değil (2013'te ExpressJet, US Airways; 2023'te Republic, Spirit, Allegiant); karşılaştırmalar iki yılda da bulunanlarla sınırlıdır.
@@ -130,6 +133,7 @@ Notlar:
 - [x] OpenFlights verisini yükleme (havalimanı, hava yolu, rota)
 - [x] Celestrak SATCAT verisini yükleme (fırlatma, uydu)
 - [x] Roket verisi ve fırlatma sonuçları (McDowell GCAT)
+- [x] Uzay verisini tamamla: üs ad/ülke/koordinat, başarısız fırlatmalar, roket kapasitesi (sorgu 29-33)
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
 - [ ] Fırlatma başarı oranı analizi
 - [x] View ve index'ler (`04_views_indexes.sql`)

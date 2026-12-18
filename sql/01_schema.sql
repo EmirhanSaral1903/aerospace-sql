@@ -96,7 +96,9 @@ CREATE TABLE weather_observation (
 CREATE TABLE launch_site (
     launch_site_id INTEGER PRIMARY KEY,
     name           TEXT NOT NULL UNIQUE,
-    country_id     INTEGER REFERENCES country(country_id),
+    gcat_code      TEXT UNIQUE,   -- McDowell GCAT üs kodu (CC, KSC, NIIP-5...)
+    location       TEXT,          -- tam ad / yer
+    country_id     INTEGER REFERENCES country(country_id),   -- üssü işleten devlet
     latitude       REAL CHECK (latitude  BETWEEN -90  AND 90),
     longitude      REAL CHECK (longitude BETWEEN -180 AND 180)
 );
@@ -105,7 +107,9 @@ CREATE TABLE rocket (
     rocket_id        INTEGER PRIMARY KEY,
     name             TEXT NOT NULL UNIQUE,
     operator_id      INTEGER REFERENCES operator(operator_id),
+    family           TEXT,
     leo_payload_kg   INTEGER CHECK (leo_payload_kg > 0),
+    gto_payload_kg   INTEGER CHECK (gto_payload_kg > 0),
     reusable         INTEGER NOT NULL DEFAULT 0 CHECK (reusable IN (0, 1))
 );
 

@@ -146,51 +146,157 @@ def load_space(conn, country_ids):
 
 REUSABLE = {"Falcon 9", "Falcon Heavy", "Starship"}
 
+# McDowell GCAT devlet kodu -> ISO-2 (SU, işleten devlet olarak Rusya'ya bağlanır; Baykonur Kazakistan'dadır)
+GCAT_STATE = {"US": "US", "SU": "RU", "RU": "RU", "CN": "CN", "GUF": "GF", "J": "JP", "IN": "IN", "NZ": "NZ",
+              "KI": "KI", "IR": "IR", "IL": "IL", "KE": "KE", "KP": "KP", "KR": "KR", "AU": "AU", "DZ": "DZ",
+              "BR": "BR", "N": "NO", "UK": "GB", "I": "IT", "F": "FR", "D": "DE", "CA": "CA", "E": "ES"}
+ORG_TYPE = {"C": "space_agency", "D": "military"}      # GCAT kurum sınıfı: C sivil devlet, D savunma; kalanı şirket
+MONTHS = {m: i for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
 
-def _read_gcat(name):
+
+def _read_gcat(name, first_col="Launch_Tag"):
     header = None
     with open(RAW / name, encoding="utf-8") as f:
         for line in f:
-            if line.startswith("#Launch_Tag"):
+            if line.startswith("#" + first_col):
                 header = line[1:].rstrip("\n").split("\t")
             elif header and not line.startswith("#"):
                 yield dict(zip(header, (x.strip() for x in line.rstrip("\n").split("\t"))))
 
 
+def _gcat_date(value):
+    """'1957 Oct  4 1928:34' -> '1957-10-04'"""
+    m = re.match(r"(\d{4})\s+([A-Za-z]{3})\w*\s+(\d+)", value)
+    return f"{int(m[1]):04d}-{MONTHS[m[2]]:02d}-{int(m[3]):02d}"
+
+
+def _float(v):
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
 def load_rockets(conn):
-    """McDowell GCAT launch.tsv: roket, kurum ve sonuç bilgisini mevcut fırlatmalara işler."""
-    rockets, agencies = {}, {}
-    matched = 0
-    for r in _read_gcat("launch.tsv"):
+    """McDowell GCAT (launch, sites, orgs, lv): roket, kurum, üs ve sonuç bilgisini işler.
+
+    1) SATCAT fırlatmaları uluslararası kodla (1975-080) GCAT'a eşlenir; kodu eşleşmeyenler
+       (1957-62 Yunan harfli kodlar) aynı gün eşit sayıda fırlatma varsa tarih ve sırayla eşlenir.
+    2) Celestrak üs kodları kaba (ör. AFETR hem Canaveral hem Kennedy); üs, GCAT'ın ayrıntılı üssüyle değiştirilir.
+    3) SATCAT'ta hiç yükü bulunmayan GCAT yörünge fırlatmaları (özellikle başarısızlar) yeni fırlatma olarak eklenir.
+    """
+    sites = {r["Site"]: r for r in _read_gcat("sites.tsv", "Site")}
+    orgs = {r["Code"]: r for r in _read_gcat("orgs.tsv", "Code")}
+    lv_info = {}
+    for r in _read_gcat("lv.tsv", "LV_Name"):       # aynı adlı varyantlarda en yüksek LEO kapasitesi
+        cap = _float(r["LEO_Capacity"]) or 0
+        if r["LV_Name"] not in lv_info or cap > (_float(lv_info[r["LV_Name"]]["LEO_Capacity"]) or 0):
+            lv_info[r["LV_Name"]] = r
+    country = dict(conn.execute("SELECT iso_code, country_id FROM country"))
+    iso = lambda state: country.get(GCAT_STATE.get(state))
+
+    site_ids, agencies, rockets = {}, {}, {}
+
+    def gcat_site(code):
+        if code not in site_ids:
+            info = sites.get(code.rstrip("?"), {})
+            name = info.get("ShortName") or info.get("Name") or code
+            if conn.execute("SELECT 1 FROM launch_site WHERE name = ?", (name,)).fetchone():
+                name = f"{name} ({code})"
+            cur = conn.execute(
+                "INSERT INTO launch_site (name, gcat_code, location, country_id, latitude, longitude) VALUES (?,?,?,?,?,?)",
+                (name, code, info.get("Name"), iso(info.get("StateCode")),
+                 _float(info.get("Latitude", "")), _float(info.get("Longitude", ""))))
+            site_ids[code] = cur.lastrowid
+        return site_ids[code]
+
+    def agency(code):
+        if code not in agencies:
+            org = orgs.get(code, {})
+            name = org.get("Name") or code
+            conn.execute("INSERT OR IGNORE INTO operator (name, type, country_id) VALUES (?,?,?)",
+                         (name, ORG_TYPE.get(org.get("Class"), "company"), iso(org.get("StateCode"))))
+            agencies[code] = conn.execute(
+                "SELECT operator_id FROM operator WHERE name = ? AND type IN ('company','space_agency','military') "
+                "ORDER BY operator_id LIMIT 1", (name,)).fetchone()[0]
+        return agencies[code]
+
+    def rocket(name, agency_code):
+        if name not in rockets:
+            info = lv_info.get(name, {})
+            leo, gto = (_float(info.get("LEO_Capacity", "")) or None), (_float(info.get("GTO_Capacity", "")) or None)
+            conn.execute(
+                "INSERT OR IGNORE INTO rocket (name, operator_id, leo_payload_kg, gto_payload_kg, family, reusable) "
+                "VALUES (?,?,?,?,?,?)",
+                (name, agency(agency_code), int(leo) if leo else None, int(gto) if gto else None,
+                 info.get("LV_Family") if info.get("LV_Family") not in (None, "-", "Unknown") else None,
+                 int(name in REUSABLE)))
+            rockets[name] = conn.execute("SELECT rocket_id FROM rocket WHERE name = ?", (name,)).fetchone()[0]
+        return rockets[name]
+
+    def apply(launch_id, r):
         code = r["LaunchCode"]
-        if not code.startswith("O"):                 # yalnızca yörüngeye yönelik fırlatmalar
+        outcome = {"S": "success", "F": "failure"}.get(code[1:2], "unknown")
+        conn.execute("UPDATE launch SET rocket_id=?, launch_site_id=?, outcome=?, mission_name=? WHERE launch_id=?",
+                     (rocket(r["LV_Type"], r["Agency"]), gcat_site(r["Launch_Site"]), outcome,
+                      None if r["Mission"] in ("-", "") else r["Mission"], launch_id))
+
+    # O* = yörünge, D* = derin uzay (Ay, gezegenler, Molniya tipi yüksek yörüngeler); ikinci harf sonuç (S/F)
+    orbital = [r for r in _read_gcat("launch.tsv") if r["LaunchCode"][:1] in ("O", "D")]
+    by_tag = dict(conn.execute("SELECT designator, launch_id FROM launch"))
+    designator_of = {lid: tag for tag, lid in by_tag.items()}
+    old_site = dict(conn.execute("SELECT l.launch_id, ls.name FROM launch l JOIN launch_site ls USING (launch_site_id)"))
+
+    votes, unmatched = {}, []
+    for r in orbital:                                   # 1) kodla eşleştir
+        lid = by_tag.get(r["Launch_Tag"])
+        if lid is None:
+            unmatched.append(r)
             continue
-        row = conn.execute("SELECT launch_id FROM launch WHERE designator = ?",
-                           (r["Launch_Tag"],)).fetchone()
-        if not row:
-            continue
+        votes.setdefault(old_site[lid], {}).setdefault(r["Launch_Site"], 0)
+        votes[old_site[lid]][r["Launch_Site"]] += 1
+        apply(lid, r)
+    matched_tag = len(orbital) - len(unmatched)
 
-        agency = r["Agency"]
-        if agency not in agencies:
-            conn.execute("INSERT OR IGNORE INTO operator (name, type) VALUES (?, 'company')", (agency,))
-            agencies[agency] = conn.execute(
-                "SELECT operator_id FROM operator WHERE name=? AND type='company'", (agency,)
-            ).fetchone()[0]
+    free = {}                                           # 1b) kodu eşleşmeyen SATCAT fırlatmaları, güne göre
+    for lid, d in conn.execute("SELECT launch_id, launch_date FROM launch WHERE rocket_id IS NULL"):
+        free.setdefault(d, []).append(lid)
+    gcat_by_date = {}
+    for r in unmatched:
+        gcat_by_date.setdefault(_gcat_date(r["Launch_Date"]), []).append(r)
+    matched_date, new_launches, still = 0, 0, []
+    for d, rows in gcat_by_date.items():
+        ids = sorted(free.get(d, []), key=lambda i: designator_of[i])        # SATCAT kodları yıl içinde kronolojik
+        rows = sorted(rows, key=lambda r: _float(r.get("Launch_JD", "")) or 0)  # GCAT saat sırası
+        if rows and len(rows) == len(ids):          # aynı gün eşit sayıda fırlatma: sırayla eşle
+            for lid, r in zip(ids, rows):
+                apply(lid, r)
+                votes.setdefault(old_site[lid], {}).setdefault(r["Launch_Site"], 0)
+                votes[old_site[lid]][r["Launch_Site"]] += 1
+                matched_date += 1
+        else:
+            still += rows
+    for r in still:                                     # 3) SATCAT'ta olmayan fırlatmalar
+        cur = conn.execute(
+            "INSERT INTO launch (launch_site_id, launch_date, designator, outcome) VALUES (?,?,?, 'unknown')",
+            (gcat_site(r["Launch_Site"]), _gcat_date(r["Launch_Date"]), r["Launch_Tag"]))
+        apply(cur.lastrowid, r)
+        new_launches += 1
 
-        lv = r["LV_Type"]
-        if lv not in rockets:
-            conn.execute("INSERT OR IGNORE INTO rocket (name, operator_id, reusable) VALUES (?,?,?)",
-                         (lv, agencies[agency], int(lv in REUSABLE)))
-            rockets[lv] = conn.execute("SELECT rocket_id FROM rocket WHERE name=?", (lv,)).fetchone()[0]
-
-        outcome = "success" if code.startswith("OS") else "failure" if code.startswith("OF") else "unknown"
-        mission = None if r["Mission"] in ("-", "") else r["Mission"]
-        conn.execute(
-            "UPDATE launch SET rocket_id=?, outcome=?, mission_name=? WHERE launch_id=?",
-            (rockets[lv], outcome, mission, row[0]),
-        )
-        matched += 1
-    print(f"  roketle eşleşen fırlatma: {matched}")
+    # 2b) hâlâ Celestrak üssünde kalan fırlatmalar: o kodun en sık eşlendiği GCAT üssüne taşı
+    leftover = 0
+    for lid, name in list(conn.execute(
+            "SELECT l.launch_id, ls.name FROM launch l JOIN launch_site ls USING (launch_site_id) "
+            "WHERE ls.gcat_code IS NULL")):
+        if name in votes:
+            best = max(votes[name], key=votes[name].get)
+            conn.execute("UPDATE launch SET launch_site_id=? WHERE launch_id=?", (gcat_site(best), lid))
+            leftover += 1
+    conn.execute("DELETE FROM launch_site WHERE gcat_code IS NULL "
+                 "AND launch_site_id NOT IN (SELECT launch_site_id FROM launch)")
+    print(f"  GCAT: kodla {matched_tag}, tarihle {matched_date} eşleşti, {new_launches} yeni fırlatma eklendi "
+          f"(SATCAT'ta yok), {leftover} fırlatmanın üssü oy çokluğuyla taşındı; {len(site_ids)} üs, {len(rockets)} roket")
 
 
 def _ts(date, hhmm, delay_min=0):

@@ -306,6 +306,21 @@ def main():
         "En çok fırlatma yapan 10 roket tipi", "McDowell GCAT ile eşleşen yörünge fırlatmaları",
         rockets, lambda v: tr(v), desc="Roket tiplerine göre fırlatma sayısı çubuk grafiği"))
 
+    # 9) Fırlatma üsleri
+    sites = q("SELECT name || ' (' || COALESCE(country, '?') || ')', launches FROM v_launch_site_stats "
+              "ORDER BY launches DESC LIMIT 10")
+    save("09_top_launch_sites.svg", hbar(
+        "En çok fırlatma yapılan 10 üs", "McDowell GCAT üs kodlarıyla; aynı bölgedeki farklı rampa kodları ayrı sayılır",
+        sites, lambda v: tr(v), desc="Fırlatma üslerine göre fırlatma sayısı çubuk grafiği"))
+
+    # 10) On yıllara göre başarısız fırlatma oranı
+    decades = q("SELECT (CAST(strftime('%Y', launch_date) AS INTEGER) / 10) * 10, "
+                "100.0 * SUM(outcome = 'failure') / COUNT(*), COUNT(*) FROM launch GROUP BY 1 ORDER BY 1")
+    save("10_failure_rate_by_decade.svg", columns(
+        "Başarısız fırlatma oranı, on yıllara göre", "Sonucu bilinen ve bilinmeyen tüm yörünge ve derin uzay fırlatmaları (%)",
+        [(f"{d}'ler", v) for d, v, _ in decades], lambda v: tr(v, 1) + "%", "on yıl",
+        set(range(len(decades))), "On yıllara göre başarısız fırlatma oranı sütun grafiği"))
+
     # --- Rapor ---------------------------------------------------------------
     peak_l = max(launches, key=lambda p: p[1])
     peak_s = max(sats, key=lambda p: p[1])
@@ -314,6 +329,9 @@ def main():
     change = sorted(((a, d[2023] - d[2013]) for a, d in both.items()), key=lambda x: x[1])
     up, down = change[-1], change[0]
     w = {l: d for l, d, _ in weather_rows}
+    fail_total = one("SELECT COUNT(*) FROM launch WHERE outcome = 'failure'")
+    unknown_total = one("SELECT COUNT(*) FROM launch WHERE outcome = 'unknown'")
+    fail_first, fail_last = decades[0][1], decades[-1][1]
     best_h, worst_h = min(hours, key=lambda r: r[1]), max(hours, key=lambda r: r[1])
 
     md = f"""# Aerospace SQL: rapor
@@ -341,7 +359,14 @@ def main():
 
 ![Roketler](figures/08_top_rockets.svg)
 
-Roket sayıları yalnızca GCAT ile eşleşen fırlatmaları kapsar; yükü hiç yörüngeye girmeyen başarısız fırlatmalar çoğunlukla yoktur.
+![Fırlatma üsleri](figures/09_top_launch_sites.svg)
+
+![Başarısız fırlatma oranı](figures/10_failure_rate_by_decade.svg)
+
+- Veritabanında {tr(fail_total)} başarısız fırlatma var; başarısızlık oranı {decades[0][0]}'lerde %{tr(fail_first, 0)} iken {decades[-1][0]}'lerde %{tr(fail_last, 1)}'e düştü. Sonucu bilinmeyen {tr(unknown_total)} fırlatma var.
+- Fırlatmalar SATCAT'tan, roket, üs ve sonuç bilgisi GCAT'tan gelir. SATCAT'ta yükü olmayan (çoğunlukla başarısız) GCAT fırlatmaları ayrıca eklendi.
+- Üs kodları GCAT'ın ayrıntı düzeyindedir: aynı bölgedeki farklı rampa grupları (ör. Baykonur ve GIK-5, Vandenberg ve VS) ayrı üs sayılır.
+- Üssün ülkesi, onu işleten devlettir (Sovyetler Birliği Rusya'ya bağlanır; Baykonur Kazakistan'dadır).
 
 ## Havacılık
 

@@ -143,3 +143,40 @@ SELECT CAST(strftime('%Y', scheduled_dep) AS INTEGER) AS year,
              / COUNT(actual_dep), 1)                               AS delayed_15_pct
 FROM flight
 GROUP BY year;
+
+-- Fırlatma üssü özeti: ülke, fırlatma sayısı, başarısızlık ve başarı oranı (sonucu bilinenler üzerinden)
+CREATE VIEW IF NOT EXISTS v_launch_site_stats AS
+SELECT ls.launch_site_id,
+       ls.name,
+       ls.gcat_code,
+       c.name AS country,
+       COUNT(l.launch_id)                                       AS launches,
+       SUM(l.outcome = 'failure')                               AS failures,
+       ROUND(100.0 * SUM(l.outcome = 'success')
+             / NULLIF(SUM(l.outcome IN ('success', 'failure')), 0), 1) AS success_pct,
+       MIN(strftime('%Y', l.launch_date))                       AS first_year,
+       MAX(strftime('%Y', l.launch_date))                       AS last_year
+FROM launch_site ls
+LEFT JOIN country c ON c.country_id = ls.country_id
+LEFT JOIN launch l  ON l.launch_site_id = ls.launch_site_id
+GROUP BY ls.launch_site_id;
+
+-- Roket özeti: kurum, kapasite, fırlatma sayısı ve başarı oranı (sonucu bilinenler üzerinden)
+CREATE VIEW IF NOT EXISTS v_rocket_stats AS
+SELECT ro.rocket_id,
+       ro.name,
+       ro.family,
+       o.name AS operator,
+       ro.leo_payload_kg,
+       ro.gto_payload_kg,
+       ro.reusable,
+       COUNT(l.launch_id)                                       AS launches,
+       SUM(l.outcome = 'failure')                               AS failures,
+       ROUND(100.0 * SUM(l.outcome = 'success')
+             / NULLIF(SUM(l.outcome IN ('success', 'failure')), 0), 1) AS success_pct,
+       MIN(strftime('%Y', l.launch_date))                       AS first_year,
+       MAX(strftime('%Y', l.launch_date))                       AS last_year
+FROM rocket ro
+LEFT JOIN operator o ON o.operator_id = ro.operator_id
+LEFT JOIN launch l   ON l.rocket_id = ro.rocket_id
+GROUP BY ro.rocket_id;

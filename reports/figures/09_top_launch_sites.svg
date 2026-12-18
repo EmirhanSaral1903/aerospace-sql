@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 396" width="720" height="396" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="En çok fırlatma yapılan 10 üs">
+<title>En çok fırlatma yapılan 10 üs</title><desc>Fırlatma üslerine göre fırlatma sayısı çubuk grafiği</desc>
+<rect width="720" height="396" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">En çok fırlatma yapılan 10 üs</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">McDowell GCAT üs kodlarıyla; aynı bölgedeki farklı rampa kodları ayrı sayılır</text>
+<line x1="228.6" y1="70" x2="228.6" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="228.6" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="369.1" y1="70" x2="369.1" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="369.1" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">500</text>
+<line x1="509.5" y1="70" x2="509.5" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="509.5" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1.000</text>
+<line x1="650.0" y1="70" x2="650.0" y2="356" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="374.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1.500</text>
+<line x1="228.6" y1="70" x2="228.6" y2="356" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M228.6,76 h393.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-393.8 z" fill="#257de0"/>
+<text x="220.6" y="89.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Plesetsk (Russia)</text>
+<path d="M228.6,104 h309.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-309.8 z" fill="#257de0"/>
+<text x="220.6" y="117.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Canaveral (United States)</text>
+<path d="M228.6,132 h246.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-246.3 z" fill="#257de0"/>
+<text x="220.6" y="145.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Baykonur (Russia)</text>
+<path d="M228.6,160 h184.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-184.5 z" fill="#257de0"/>
+<text x="220.6" y="173.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Baykonur (GIK-5) (Russia)</text>
+<path d="M228.6,188 h95.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-95.5 z" fill="#257de0"/>
+<text x="220.6" y="201.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Vandenberg (VS) (United States)</text>
+<path d="M228.6,216 h90.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-90.7 z" fill="#257de0"/>
+<text x="220.6" y="229.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Kourou (French Guiana)</text>
+<path d="M228.6,244 h84.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-84.5 z" fill="#257de0"/>
+<text x="220.6" y="257.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Vandenberg (United States)</text>
+<path d="M228.6,272 h82.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-82.2 z" fill="#257de0"/>
+<text x="220.6" y="285.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Jiuquan (China)</text>
+<path d="M228.6,300 h76.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-76.6 z" fill="#257de0"/>
+<text x="220.6" y="313.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Kennedy (United States)</text>
+<path d="M228.6,328 h64.5 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-64.5 z" fill="#257de0"/>
+<text x="220.6" y="341.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">Xichang (China)</text>
+<text x="632.4" y="89.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">1.416</text>
+<text x="548.4" y="117.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">1.117</text>
+<text x="484.9" y="145.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">891</text>
+<text x="423.1" y="173.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">671</text>
+<text x="334.1" y="201.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">354</text>
+<text x="329.3" y="229.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">337</text>
+<text x="323.1" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">315</text>
+<text x="320.8" y="285.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">307</text>
+<text x="315.2" y="313.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">287</text>
+<text x="303.1" y="341.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">244</text>
+</svg>

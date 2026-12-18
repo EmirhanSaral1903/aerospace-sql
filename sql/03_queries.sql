@@ -270,3 +270,47 @@ FROM flight
 WHERE actual_dep IS NOT NULL
 GROUP BY month
 ORDER BY month;
+
+-- ======================= Uzay: üsler, roketler, başarısızlıklar =======================
+
+-- 29) En çok fırlatma yapılan 10 üs, ülke ve başarı oranı
+SELECT name, country, launches, failures, success_pct, first_year, last_year
+FROM v_launch_site_stats
+ORDER BY launches DESC
+LIMIT 10;
+
+-- 30) En az 50 fırlatması olan roketlerde başarı oranı (en düşükten)
+SELECT name, operator, launches, failures, success_pct, first_year, last_year
+FROM v_rocket_stats
+WHERE launches >= 50
+ORDER BY success_pct
+LIMIT 10;
+
+-- 31) En yüksek alçak yörünge (LEO) kapasiteli roketler ve kaç kez uçtukları
+SELECT name, operator, leo_payload_kg, gto_payload_kg, launches
+FROM v_rocket_stats
+WHERE leo_payload_kg IS NOT NULL AND launches > 0
+ORDER BY leo_payload_kg DESC
+LIMIT 10;
+
+-- 32) Ülke bazında havacılık ve uzay yan yana: havalimanı, havayolu, fırlatma üssü ve toplam fırlatma
+SELECT c.name AS country,
+       (SELECT COUNT(*) FROM airport a  WHERE a.country_id = c.country_id) AS airports,
+       (SELECT COUNT(*) FROM operator o WHERE o.country_id = c.country_id AND o.type = 'airline') AS airlines,
+       COUNT(DISTINCT ls.launch_site_id) AS launch_sites,
+       COUNT(l.launch_id)                AS launches
+FROM country c
+JOIN launch_site ls ON ls.country_id = c.country_id
+LEFT JOIN launch l  ON l.launch_site_id = ls.launch_site_id
+GROUP BY c.country_id
+ORDER BY launches DESC
+LIMIT 10;
+
+-- 33) Başarısız fırlatmaların on yıllara göre dağılımı
+SELECT (CAST(strftime('%Y', launch_date) AS INTEGER) / 10) * 10 AS decade,
+       COUNT(*) AS launches,
+       SUM(outcome = 'failure') AS failures,
+       ROUND(100.0 * SUM(outcome = 'failure') / COUNT(*), 1) AS failure_pct
+FROM launch
+GROUP BY decade
+ORDER BY decade;

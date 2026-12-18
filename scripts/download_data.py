@@ -18,6 +18,8 @@ for _n in ("flights", "planes", "weather", "airlines"):
     FILES[f"rda/{_n}.rda"] = NF23 + f"{_n}.rda"   # flights 6 MB
 # McDowell GCAT, 13,8 MB, sunucu yavaş: birkaç dakika sürebilir
 FILES["launch.tsv"] = "https://planet4589.org/space/gcat/tsv/launch/launch.tsv"
+for _t in ("sites", "lv", "orgs"):   # üs, roket ve kurum tabloları (küçük)
+    FILES[f"{_t}.tsv"] = f"https://planet4589.org/space/gcat/tsv/tables/{_t}.tsv"
 
 
 def main() -> None:
