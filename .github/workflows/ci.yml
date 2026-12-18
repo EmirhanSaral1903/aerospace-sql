@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Betikler derleniyor mu
+        run: python -m compileall -q scripts
+
+      # data/raw yok: build_db.py sql/02_seed.sql içindeki küçük örnek veriyi yükler (indirme gerekmez).
+      - name: Veritabanı kur (örnek veri)
+        run: python scripts/build_db.py
+
+      - name: Trigger testleri
+        run: python scripts/test_triggers.py
+
+      - name: Analiz sorguları geçerli mi
+        run: python scripts/run_queries.py

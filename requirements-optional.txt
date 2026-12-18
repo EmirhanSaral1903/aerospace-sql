@@ -1,0 +1,3 @@
+# Yalnızca 2023 uçuş verisini .rda -> CSV çevirmek için (scripts/convert_rda.py). Projenin geri kalanı standart Python kullanır.
+pyreadr
+pandas

@@ -1,6 +1,21 @@
 # Aerospace SQL
 
-Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL projesi.
+[![CI](https://github.com/EmirhanSaral1903/aerospace-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/EmirhanSaral1903/aerospace-sql/actions/workflows/ci.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)
+
+Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL projesi: 7,7 bin havalimanı, 67 bin rota, 772 bin uçuş, 7,5 bin fırlatma ve 28,6 bin uydu; 13 tablo, 13 view, 8 trigger ve 40 analiz sorgusu.
+
+## Öne çıkanlar
+
+![Yıllık fırlatma](reports/figures/01_launches_per_year.svg)
+
+![Havayolu gecikmesi](reports/figures/03_airline_delay.svg)
+
+![Hava koşuluna göre gecikme](reports/figures/05_weather_delay.svg)
+
+Tüm grafikler ve bulgular: [`reports/REPORT.md`](reports/REPORT.md).
 
 ## Amaç
 
@@ -11,7 +26,7 @@ Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL 
 ## Teknoloji
 
 - SQLite (kurulum gerektirmez, tek dosya)
-- Python 3 ile veri yükleme
+- Python 3.10+ ile veri yükleme, test ve rapor (standart kütüphane; yalnızca 2023 verisini çevirmek için isteğe bağlı `pyreadr` + `pandas`, bkz. `requirements-optional.txt`)
 
 ## Yapı
 
@@ -23,6 +38,7 @@ aerospace-sql/
 │   ├── 03_queries.sql     # analiz sorguları
 │   ├── 04_views_indexes.sql  # view'lar ve ek index'ler
 │   └── 05_triggers.sql    # doğrulama, otomatik durum ve denetim trigger'ları
+├── .github/workflows/ci.yml  # GitHub Actions: kur, trigger testi, sorgu testi
 ├── data/                  # indirilen ham veri (git'e eklenmez)
 ├── scripts/
 │   ├── download_data.py   # ham veriyi indirir
@@ -30,6 +46,7 @@ aerospace-sql/
 │   ├── load_data.py       # ham veriyi tablolara yükler
 │   ├── build_db.py        # veritabanını sıfırdan kurar
 │   ├── test_triggers.py   # trigger testleri (veriyi değiştirmez)
+│   ├── run_queries.py     # 03_queries.sql'deki her sorguyu çalıştırır (hata denetimi)
 │   └── make_report.py     # grafik (SVG) ve rapor üretir
 ├── reports/               # üretilen rapor (REPORT.md) ve grafikler
 └── README.md
@@ -46,6 +63,18 @@ python scripts/build_db.py
 
 İlk komut ham veriyi `data/raw` altına indirir. 2023 uçuş verisi R biçiminde (`.rda`) geldiği için `convert_rda.py` onu CSV'ye çevirir; bu adım yalnızca `pyreadr` ve `pandas` gerektirir (proje kodunun geri kalanı standart Python kullanır, 2023 dosyaları yoksa yükleyici yalnızca 2013'ü yükler). Son komut `aerospace.db` dosyasını kurup gerçek veriyi yükler (yaklaşık 1-2 dakika). `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır.
 
+### Hızlı deneme (indirmesiz)
+
+Ham veriyi indirmeden de deneyebilirsin: `data/raw` yoksa `build_db.py` küçük örnek veriyle (`sql/02_seed.sql`) çalışır, tüm şema, view ve trigger'lar yine kurulur. GitHub Actions bu yolu her push'ta test eder.
+
+```powershell
+python scripts/build_db.py
+python scripts/test_triggers.py
+python scripts/run_queries.py
+```
+
+Ardından `aerospace.db` dosyasını herhangi bir SQLite aracıyla (DB Browser for SQLite, `sqlite3` komut satırı) açıp `sql/03_queries.sql` içindeki sorguları deneyebilirsin.
+
 ## Rapor ve grafikler
 
 [`reports/REPORT.md`](reports/REPORT.md): 12 grafik (yıllık fırlatma ve uydu, yörünge sınıfı, roketler, üsler, başarısızlık oranı, rota mesafesi, havalimanları, havayolu/saat/hava koşulu gecikmeleri) ve bulguların özeti. Yeniden üretmek için (dış kütüphane gerekmez, SVG'yi doğrudan yazar):
@@ -53,8 +82,6 @@ python scripts/build_db.py
 ```powershell
 python scripts/make_report.py
 ```
-
-![Hava koşuluna göre gecikme](reports/figures/05_weather_delay.svg)
 
 ## View'lar ve index'ler
 
@@ -120,6 +147,7 @@ Notlar:
 - `flight` iki yılı kapsar: 2013 (nycflights13) ve 2023 (nycflights23), ikisi de yalnızca New York çıkışlı. `v_flight_year_summary` yıl bazında özet verir (2023'te kalkış gecikmesi arttı, varış gecikmesi azaldı). Saatler yerel saattir; planlanan varış, kalkıştan önce görünürse ertesi güne alınır. Gerçek saatler plan + gecikme dakikasından hesaplanır. İptal: `cancelled`, kalkıp varışı kayıtlı olmayan: `diverted`.
 - Uçuşlardaki havayolu adları veri setinin kendi `airlines` tablosundan gelir ("Inc." gibi ekler atılır; `operator.iata_code` taşır). OpenFlights adları bu amaçla kullanılmadı: aynı IATA kodu orada eski havayollarına aittir (ör. `YX` = "Midwest Airlines", `9E` = "Pinnacle"). Bu yüzden `operator` tablosunda aynı havayolu için OpenFlights'tan gelen (rotalı) ve uçuş setinden gelen (uçuşlu) iki ayrı kayıt olabilir; ikisi birleştirilmedi.
 - İki yılın havayolu listesi aynı değil (2013'te ExpressJet, US Airways; 2023'te Republic, Spirit, Allegiant); karşılaştırmalar iki yılda da bulunanlarla sınırlıdır.
+- OpenFlights rota verisi eskidir (yaklaşık 2014-2017): örneğin Atatürk Havalimanı `ISL` koduyla rotalıdır, yeni İstanbul Havalimanı (`IST`) rotasızdır. Güncel rotalar için daha yeni bir kaynak gerekir.
 - Mesafeler (`route.distance_km`, `launch_site.nearest_airport_km`) `build_db.py` tarafından haversine formülüyle (büyük daire, R = 6371 km) hesaplanır; uçulan yol değildir. New York rotalarında nycflights `distance` değerleriyle karşılaştırıldı: oran ortalama 0,999 (224 rota). OpenFlights'ta yanlış bir havalimanı kaydı (`airport_id` 5613, "Los Alamitos", şehri "Solwesi") 4 Zambiya rotasını 16.000 km gösteriyordu; 15.500 km üstü mesafeler imkânsız sayılıp NULL bırakılır. Fırlatma üslerinin bazı koordinatları yaklaşıktır.
 - Uçuşlar uçaklara kuyruk numarasıyla (`tailnum`) bağlanır: `flight.aircraft_id` → `aircraft` → `aircraft_type`. 772.128 uçuşun 708.748'i (%92) eşleşir (2013: %84, 2023: %98); kalanında kuyruk no boş ya da planes dosyasında yok. Aynı kuyruk numarası iki yılda geçerse ilk kaydın (2013) tipi kullanılır. `flight.aircraft_type_id` uçaktan türetilmiş kopyadır (sorgu kolaylığı için).
 - Tip adları kaynaktaki gibidir (`A320-232`, `737-824`); OpenFlights'tan gelen genel tip adlarıyla (`A320`) birleştirilmedi. `AIRBUS INDUSTRIE` ve `AIRBUS` tek üretici olarak `AIRBUS` altında toplandı.

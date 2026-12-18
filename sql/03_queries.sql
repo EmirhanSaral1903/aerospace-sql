@@ -339,10 +339,11 @@ FROM v_route_detail
 GROUP BY distance_class
 ORDER BY MIN(distance_km);
 
--- 37) İstanbul (IST) çıkışlı en uzun 5 rota
+-- 37) İstanbul çıkışlı (şehir bazında: Atatürk, Sabiha Gökçen, yeni havalimanı) en uzun 5 rota
+-- Not: OpenFlights rotaları eskidir; Atatürk 'ISL' koduyla, yeni İstanbul Havalimanı (IST) ise rotasız görünür.
 SELECT destination, destination_city, destination_country, ROUND(distance_km) AS km
 FROM v_route_detail
-WHERE origin = 'IST'
+WHERE origin_city = 'Istanbul'
 GROUP BY destination
 ORDER BY distance_km DESC
 LIMIT 5;
