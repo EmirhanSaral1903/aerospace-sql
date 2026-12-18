@@ -306,6 +306,33 @@ def main():
         "En çok fırlatma yapan 10 roket tipi", "McDowell GCAT ile eşleşen yörünge fırlatmaları",
         rockets, lambda v: tr(v), desc="Roket tiplerine göre fırlatma sayısı çubuk grafiği"))
 
+    # 11) Rota mesafesi dağılımı
+    buckets = q("SELECT CAST(distance_km / 1000 AS INTEGER) AS b, COUNT(*) FROM route "
+                "WHERE distance_km IS NOT NULL GROUP BY b ORDER BY b")
+    bk = {b: n for b, n in buckets}
+    top_b = 14
+    cols = [(f"{b}-{b + 1}" if b < top_b else f"{b}+", sum(n for k, n in bk.items() if (k == b if b < top_b else k >= b)))
+            for b in range(0, top_b + 1)]
+    mode_idx = max(range(len(cols)), key=lambda i: cols[i][1])
+    save("11_route_distance.svg", columns(
+        "Rotaların mesafe dağılımı", "OpenFlights rotaları; büyük daire mesafesi, 1.000 km'lik gruplar",
+        cols, lambda v: tr(v), "mesafe (bin km)", {mode_idx}, "Rota mesafesi dağılımı sütun grafiği"))
+
+    # 12) Mesafe grubuna göre gecikme
+    dist_groups = q("""
+        SELECT CASE WHEN distance_km < 800  THEN '< 800 km'
+                    WHEN distance_km < 1600 THEN '800-1.600 km'
+                    WHEN distance_km < 3200 THEN '1.600-3.200 km'
+                    ELSE '> 3.200 km' END AS g,
+               AVG(dep_delay_min), AVG(arr_delay_min), COUNT(*), MIN(distance_km)
+        FROM v_flight_detail WHERE dep_delay_min IS NOT NULL AND arr_delay_min IS NOT NULL
+        GROUP BY g ORDER BY MIN(distance_km)""")
+    save("12_delay_by_distance.svg", hbar_grouped(
+        "Uçuş mesafesine göre gecikme: kalkış ve varış",
+        "New York çıkışlı 2013 + 2023 uçuşları (dakika); kalkışı ve varışı kayıtlı uçuşlar",
+        [(g, [d, a]) for g, d, a, _, _ in dist_groups], [("Kalkış", SERIES), ("Varış", SERIES2)],
+        lambda v: tr(v, 1), "Mesafe grubuna göre ortalama kalkış ve varış gecikmesi"))
+
     # 9) Fırlatma üsleri
     sites = q("SELECT name || ' (' || COALESCE(country, '?') || ')', launches FROM v_launch_site_stats "
               "ORDER BY launches DESC LIMIT 10")
@@ -332,6 +359,18 @@ def main():
     fail_total = one("SELECT COUNT(*) FROM launch WHERE outcome = 'failure'")
     unknown_total = one("SELECT COUNT(*) FROM launch WHERE outcome = 'unknown'")
     fail_first, fail_last = decades[0][1], decades[-1][1]
+    dist_summary = q("SELECT distance_class, COUNT(*), ROUND(AVG(distance_km)) FROM v_route_detail "
+                     "WHERE distance_km IS NOT NULL GROUP BY distance_class")
+    n_routes = sum(n for _, n, _ in dist_summary)
+    pct = {k: 100.0 * n / n_routes for k, n, _ in dist_summary}
+    avg_km = one("SELECT AVG(distance_km) FROM route WHERE distance_km IS NOT NULL")
+    long_air = q("SELECT airline, COUNT(*) n, AVG(distance_km) FROM v_route_detail WHERE distance_km IS NOT NULL "
+                 "GROUP BY airline HAVING n >= 100 ORDER BY AVG(distance_km) DESC LIMIT 1")[0]
+    near = q("SELECT launch_site, iata_code, ROUND(distance_km, 1) FROM v_launch_site_airport "
+             "WHERE distance_km IS NOT NULL ORDER BY distance_km LIMIT 3")
+    far = q("SELECT launch_site, iata_code, ROUND(distance_km) FROM v_launch_site_airport "
+            "WHERE distance_km IS NOT NULL ORDER BY distance_km DESC LIMIT 1")[0]
+    g_first, g_last = dist_groups[0], dist_groups[-1]
     best_h, worst_h = min(hours, key=lambda r: r[1]), max(hours, key=lambda r: r[1])
 
     md = f"""# Aerospace SQL: rapor
@@ -398,8 +437,21 @@ def main():
 
 - Yağışsız saatlerde ortalama {tr(w['Yağış yok'], 1)} dk, yoğun yağışta {tr(w['Yoğun yağış'], 1)} dk. Görüşü 1 milin altında olan saatlerde {tr(w['Görüş < 1 mil'], 1)} dk.
 
+## Rota mesafesi
+
+![Rota mesafesi](figures/11_route_distance.svg)
+
+- {tr(n_routes)} rotanın ortalama mesafesi {tr(avg_km)} km. Rotaların %{tr(pct['kısa'], 0)}'si kısa (< 1.500 km), %{tr(pct['orta'], 0)}'si orta, %{tr(pct['uzun'], 0)}'si uzun (> 4.000 km) mesafelidir. Ortalama rota mesafesi en yüksek havayolu **{long_air[0]}** ({tr(long_air[2])} km, en az 100 rotası olanlar arasında).
+- Mesafe, `haversine` ile hesaplanan büyük daire mesafesidir (uçulan yol değil). New York rotalarında veri setinin kendi mesafeleriyle karşılaştırıldı: oran ortalama 0,999 (224 rota, en uç değerler 0,975-1,003).
+
+![Mesafeye göre gecikme](figures/12_delay_by_distance.svg)
+
+- Kalkış gecikmesi mesafeyle düzgün artmaz ({tr(g_first[1], 1)} dk en kısa grupta, {tr(g_last[1], 1)} dk en uzun grupta), ama varış gecikmesi en uzun uçuşlarda belirgin biçimde daha düşüktür ({tr(g_first[2], 1)} dk → {tr(g_last[2], 1)} dk): uzun uçuşlar kalkıştaki gecikmeyi havada daha çok telafi eder.
+- Fırlatma üslerinin en yakın IATA kodlu havalimanına uzaklığı: {near[0][0]} {tr(near[0][2], 1)} km ({near[0][1]}), {near[1][0]} {tr(near[1][2], 1)} km ({near[1][1]}), {near[2][0]} {tr(near[2][2], 1)} km ({near[2][1]}); en uzağı {far[0]} {tr(far[2])} km ({far[1]}). Bazı üs koordinatları yaklaşıktır (ör. deniz ve ada üsleri); en uzak değer bu yüzden güvenilir değildir.
+
 ### Dikkat
 
+- Rota mesafeleri OpenFlights'taki koordinatlara dayanır; bir havalimanı kaydı hatalıysa mesafe de hatalı çıkar (4 rota bu yüzden imkânsız uzunlukta bulundu ve mesafesi boş bırakıldı).
 - Bu bir gözlem verisi: hava koşulu ile gecikme birlikte değişir, ama tek başına nedeni gösterdiği söylenemez (yoğun saat, mevsim ve havayolu etkileri karışır).
 - Hava gözlemi planlanan kalkış saatinin saat başına göre eşleşir; yağış ve görüş grupları aynı uçuşları farklı kesitlerden gösterir, toplanmamalıdır.
 - Uçuş verisi iki yıl (2013 ve 2023) ve yalnızca New York çıkışlıdır; sonuçlar başka havalimanlarına genellenmez. Saat ve hava grafikleri iki yılı birlikte gösterir.

@@ -62,8 +62,21 @@
 
 - Yağışsız saatlerde ortalama 12,0 dk, yoğun yağışta 40,9 dk. Görüşü 1 milin altında olan saatlerde 25,5 dk.
 
+## Rota mesafesi
+
+![Rota mesafesi](figures/11_route_distance.svg)
+
+- 66.924 rotanın ortalama mesafesi 1.859 km. Rotaların %60'si kısa (< 1.500 km), %30'si orta, %10'si uzun (> 4.000 km) mesafelidir. Ortalama rota mesafesi en yüksek havayolu **Emirates** (4.747 km, en az 100 rotası olanlar arasında).
+- Mesafe, `haversine` ile hesaplanan büyük daire mesafesidir (uçulan yol değil). New York rotalarında veri setinin kendi mesafeleriyle karşılaştırıldı: oran ortalama 0,999 (224 rota, en uç değerler 0,975-1,003).
+
+![Mesafeye göre gecikme](figures/12_delay_by_distance.svg)
+
+- Kalkış gecikmesi mesafeyle düzgün artmaz (11,0 dk en kısa grupta, 13,6 dk en uzun grupta), ama varış gecikmesi en uzun uçuşlarda belirgin biçimde daha düşüktür (4,5 dk → 2,1 dk): uzun uçuşlar kalkıştaki gecikmeyi havada daha çok telafi eder.
+- Fırlatma üslerinin en yakın IATA kodlu havalimanına uzaklığı: Wallops I (WIMB) 0,3 km (WAL), Newquay 0,9 km (NQY), Mojave 1,9 km (MHV); en uzağı Kirimati 433 km (CXI). Bazı üs koordinatları yaklaşıktır (ör. deniz ve ada üsleri); en uzak değer bu yüzden güvenilir değildir.
+
 ### Dikkat
 
+- Rota mesafeleri OpenFlights'taki koordinatlara dayanır; bir havalimanı kaydı hatalıysa mesafe de hatalı çıkar (4 rota bu yüzden imkânsız uzunlukta bulundu ve mesafesi boş bırakıldı).
 - Bu bir gözlem verisi: hava koşulu ile gecikme birlikte değişir, ama tek başına nedeni gösterdiği söylenemez (yoğun saat, mevsim ve havayolu etkileri karışır).
 - Hava gözlemi planlanan kalkış saatinin saat başına göre eşleşir; yağış ve görüş grupları aynı uçuşları farklı kesitlerden gösterir, toplanmamalıdır.
 - Uçuş verisi iki yıl (2013 ve 2023) ve yalnızca New York çıkışlıdır; sonuçlar başka havalimanlarına genellenmez. Saat ve hava grafikleri iki yılı birlikte gösterir.

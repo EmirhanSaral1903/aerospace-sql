@@ -5,6 +5,7 @@ Kaynaklar:
   - Celestrak SATCAT (uydu kataloğu):                            https://celestrak.org/pub/satcat.csv
 """
 import csv
+import math
 import re
 import sqlite3
 from datetime import datetime, timedelta
@@ -451,6 +452,45 @@ def load_weather(conn, suffix=""):
             )
             loaded += cur.rowcount
     print(f"  hava gözlemi: {loaded}")
+
+
+EARTH_RADIUS_KM = 6371.0088
+
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    """İki nokta arasındaki büyük daire mesafesi (km)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = (math.sin((p2 - p1) / 2) ** 2
+         + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2)
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
+
+
+def compute_distances(conn):
+    """route.distance_km ve launch_site.nearest_airport_* alanlarını hesaplar (veri yüklendikten sonra)."""
+    rows = conn.execute(
+        "SELECT r.route_id, o.latitude, o.longitude, d.latitude, d.longitude FROM route r "
+        "JOIN airport o ON o.airport_id = r.origin_id JOIN airport d ON d.airport_id = r.destination_id").fetchall()
+    # En uzun ticari rota yaklaşık 15.300 km'dir; üstü, OpenFlights'ta yanlış havalimanı kaydından gelir
+    # (ör. airport_id 5613 "Los Alamitos", şehri "Solwesi": Zambiya rotalarını 16.000 km yapıyor). Bu rotalar NULL kalır.
+    MAX_PLAUSIBLE_KM = 15500
+    dist = [(round(haversine_km(a, b, c, d), 1), rid) for rid, a, b, c, d in rows]
+    bad = sum(1 for km, _ in dist if km > MAX_PLAUSIBLE_KM)
+    conn.executemany("UPDATE route SET distance_km = ? WHERE route_id = ?",
+                     [(km if km <= MAX_PLAUSIBLE_KM else None, rid) for km, rid in dist])
+
+    airports = conn.execute("SELECT airport_id, latitude, longitude FROM airport "
+                            "WHERE iata_code IS NOT NULL AND latitude IS NOT NULL").fetchall()
+    updated = 0
+    for sid, lat, lon in conn.execute(
+            "SELECT launch_site_id, latitude, longitude FROM launch_site WHERE latitude IS NOT NULL").fetchall():
+        if not airports:
+            break
+        km, aid = min((haversine_km(lat, lon, alat, alon), a) for a, alat, alon in airports)
+        conn.execute("UPDATE launch_site SET nearest_airport_id = ?, nearest_airport_km = ? WHERE launch_site_id = ?",
+                     (aid, round(km, 1), sid))
+        updated += 1
+    print(f"  mesafe: {len(rows)} rota ({bad} tanesi imkânsız uzunlukta, NULL bırakıldı), "
+          f"{updated} fırlatma üssü için en yakın havalimanı")
 
 
 def load_all(conn):

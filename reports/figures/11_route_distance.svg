@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 328" width="720" height="328" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Rotaların mesafe dağılımı">
+<title>Rotaların mesafe dağılımı</title><desc>Rota mesafesi dağılımı sütun grafiği</desc>
+<rect width="720" height="328" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Rotaların mesafe dağılımı</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">OpenFlights rotaları; büyük daire mesafesi, 1.000 km&#x27;lik gruplar</text>
+<line x1="56" y1="284.0" x2="700" y2="284.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="288.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="56" y1="210.7" x2="700" y2="210.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="214.7" font-size="11" fill="#666666" text-anchor="end" font-weight="400">10K</text>
+<line x1="56" y1="137.3" x2="700" y2="137.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="141.3" font-size="11" fill="#666666" text-anchor="end" font-weight="400">20K</text>
+<line x1="56" y1="64.0" x2="700" y2="64.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="48.0" y="68.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">30K</text>
+<line x1="56" y1="284.0" x2="700" y2="284.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M65.5,284.0 V83.1 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="77.5" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0-1</text>
+<text x="77.5" y="73.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">27.935</text>
+<path d="M108.4,284.0 V138.0 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="120.4" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1-2</text>
+<path d="M151.3,284.0 V228.4 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="163.3" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">2-3</text>
+<path d="M194.3,284.0 V260.8 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="206.3" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">3-4</text>
+<path d="M237.2,284.0 V278.4 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="249.2" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">4-5</text>
+<path d="M280.1,284.0 V279.5 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="292.1" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">5-6</text>
+<path d="M323.1,284.0 V278.7 a4,4 0 0 1 4,-4 h16.0 a4,4 0 0 1 4,4 V284.0 z" fill="#257de0"/>
+<text x="335.1" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">6-7</text>
+<path d="M366.0,284.0 v-7.2 h24.0 v7.2 z" fill="#257de0"/>
+<text x="378.0" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">7-8</text>
+<path d="M408.9,284.0 v-6.0 h24.0 v6.0 z" fill="#257de0"/>
+<text x="420.9" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">8-9</text>
+<path d="M451.9,284.0 v-4.0 h24.0 v4.0 z" fill="#257de0"/>
+<text x="463.9" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">9-10</text>
+<path d="M494.8,284.0 v-2.3 h24.0 v2.3 z" fill="#257de0"/>
+<text x="506.8" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10-11</text>
+<path d="M537.7,284.0 v-1.5 h24.0 v1.5 z" fill="#257de0"/>
+<text x="549.7" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">11-12</text>
+<path d="M580.7,284.0 v-1.0 h24.0 v1.0 z" fill="#257de0"/>
+<text x="592.7" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">12-13</text>
+<path d="M623.6,284.0 v-1.0 h24.0 v1.0 z" fill="#257de0"/>
+<text x="635.6" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">13-14</text>
+<path d="M666.5,284.0 v-1.0 h24.0 v1.0 z" fill="#257de0"/>
+<text x="678.5" y="300.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">14+</text>
+<text x="378.0" y="320.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">mesafe (bin km)</text>
+</svg>

@@ -30,6 +30,8 @@ def main() -> None:
             print("data/raw bulunamadı, örnek veri yükleniyor...")
             conn.executescript((ROOT / "sql" / "02_seed.sql").read_text(encoding="utf-8"))
 
+        load_data.compute_distances(conn)   # büyük daire mesafeleri (rota, fırlatma üssü -> havalimanı)
+
         # index ve view'lar veri yüklendikten sonra kurulur
         conn.executescript((ROOT / "sql" / "04_views_indexes.sql").read_text(encoding="utf-8"))
         conn.execute("ANALYZE")

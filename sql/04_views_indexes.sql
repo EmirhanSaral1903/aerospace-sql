@@ -24,6 +24,7 @@ SELECT f.flight_id,
        da.iata_code  AS destination,
        f.scheduled_dep,
        f.status,
+       r.distance_km,
        ac.tailnum,
        at.manufacturer AS aircraft_manufacturer,
        at.model        AS aircraft_model,
@@ -180,3 +181,38 @@ FROM rocket ro
 LEFT JOIN operator o ON o.operator_id = ro.operator_id
 LEFT JOIN launch l   ON l.rocket_id = ro.rocket_id
 GROUP BY ro.rocket_id;
+
+-- Rota detayı: havayolu, kalkış/varış (şehir, ülke), mesafe ve mesafe sınıfı
+-- (sınıflar: kısa < 1.500 km, orta 1.500-4.000 km, uzun > 4.000 km)
+CREATE VIEW IF NOT EXISTS v_route_detail AS
+SELECT r.route_id,
+       o.name        AS airline,
+       oa.iata_code  AS origin,
+       oa.city       AS origin_city,
+       oc.name       AS origin_country,
+       da.iata_code  AS destination,
+       da.city       AS destination_city,
+       dc.name       AS destination_country,
+       r.distance_km,
+       CASE WHEN r.distance_km < 1500 THEN 'kısa'
+            WHEN r.distance_km <= 4000 THEN 'orta'
+            ELSE 'uzun' END AS distance_class,
+       oa.country_id <> da.country_id AS international
+FROM route r
+JOIN operator o ON o.operator_id = r.operator_id
+JOIN airport oa ON oa.airport_id = r.origin_id
+JOIN airport da ON da.airport_id = r.destination_id
+LEFT JOIN country oc ON oc.country_id = oa.country_id
+LEFT JOIN country dc ON dc.country_id = da.country_id;
+
+-- Fırlatma üssü ve en yakın IATA kodlu havalimanı
+CREATE VIEW IF NOT EXISTS v_launch_site_airport AS
+SELECT ls.launch_site_id,
+       ls.name        AS launch_site,
+       c.name         AS country,
+       a.iata_code,
+       a.name         AS airport,
+       ls.nearest_airport_km AS distance_km
+FROM launch_site ls
+LEFT JOIN country c ON c.country_id = ls.country_id
+LEFT JOIN airport a ON a.airport_id = ls.nearest_airport_id;

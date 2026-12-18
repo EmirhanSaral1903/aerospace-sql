@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" width="720" height="280" font-family='system-ui, -apple-system, "Segoe UI", sans-serif' role="img" aria-label="Uçuş mesafesine göre gecikme: kalkış ve varış">
+<title>Uçuş mesafesine göre gecikme: kalkış ve varış</title><desc>Mesafe grubuna göre ortalama kalkış ve varış gecikmesi</desc>
+<rect width="720" height="280" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Uçuş mesafesine göre gecikme: kalkış ve varış</text>
+<text x="16.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">New York çıkışlı 2013 + 2023 uçuşları (dakika); kalkışı ve varışı kayıtlı uçuşlar</text>
+<line x1="116.4" y1="86" x2="116.4" y2="240" stroke="#e7e7e7" stroke-width="1"/>
+<text x="116.4" y="258.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="294.3" y1="86" x2="294.3" y2="240" stroke="#e7e7e7" stroke-width="1"/>
+<text x="294.3" y="258.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">5</text>
+<line x1="472.1" y1="86" x2="472.1" y2="240" stroke="#e7e7e7" stroke-width="1"/>
+<text x="472.1" y="258.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10</text>
+<line x1="650.0" y1="86" x2="650.0" y2="240" stroke="#e7e7e7" stroke-width="1"/>
+<text x="650.0" y="258.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">15</text>
+<line x1="116.39999999999999" y1="86" x2="116.39999999999999" y2="240" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="116.39999999999999" y="64" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="131.4" y="73.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Kalkış</text>
+<rect x="186.39999999999998" y="64" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="201.4" y="73.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Varış</text>
+<text x="108.4" y="111.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">&lt; 800 km</text>
+<path d="M116.39999999999999,94 h386.9 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-386.9 z" fill="#257de0"/>
+<path d="M116.39999999999999,108 h157.6 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-157.6 z" fill="#f47230"/>
+<text x="108.4" y="151.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">800-1.600 km</text>
+<path d="M116.39999999999999,134 h471.1 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-471.1 z" fill="#257de0"/>
+<path d="M116.39999999999999,148 h225.2 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-225.2 z" fill="#f47230"/>
+<text x="108.4" y="191.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">1.600-3.200 km</text>
+<path d="M116.39999999999999,174 h522.3 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-522.3 z" fill="#257de0"/>
+<path d="M116.39999999999999,188 h238.2 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-238.2 z" fill="#f47230"/>
+<text x="108.4" y="231.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">&gt; 3.200 km</text>
+<path d="M116.39999999999999,214 h479.5 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-479.5 z" fill="#257de0"/>
+<path d="M116.39999999999999,228 h70.9 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-70.9 z" fill="#f47230"/>
+<text x="513.3" y="104.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">11,0</text>
+<text x="284.0" y="118.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">4,5</text>
+<text x="597.5" y="144.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">13,4</text>
+<text x="351.6" y="158.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">6,4</text>
+<text x="648.7" y="184.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">14,8</text>
+<text x="364.6" y="198.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">6,8</text>
+<text x="605.9" y="224.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">13,6</text>
+<text x="197.3" y="238.0" font-size="11" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">2,1</text>
+</svg>

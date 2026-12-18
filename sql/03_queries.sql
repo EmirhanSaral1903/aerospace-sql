@@ -314,3 +314,60 @@ SELECT (CAST(strftime('%Y', launch_date) AS INTEGER) / 10) * 10 AS decade,
 FROM launch
 GROUP BY decade
 ORDER BY decade;
+
+-- ======================= Rota mesafesi (büyük daire, km) =======================
+
+-- 34) En uzun 10 rota
+SELECT airline, origin_city, destination_city, ROUND(distance_km) AS km
+FROM v_route_detail
+ORDER BY distance_km DESC
+LIMIT 10;
+
+-- 35) Havayolu başına ortalama rota mesafesi ve uzun mesafe payı (en az 100 rotası olanlar)
+SELECT airline, COUNT(*) AS routes, ROUND(AVG(distance_km)) AS avg_km,
+       ROUND(100.0 * SUM(distance_class = 'uzun') / COUNT(*), 1) AS long_haul_pct
+FROM v_route_detail
+GROUP BY airline
+HAVING routes >= 100
+ORDER BY avg_km DESC
+LIMIT 10;
+
+-- 36) Mesafe sınıfına göre rota sayısı ve uluslararası oran
+SELECT distance_class, COUNT(*) AS routes,
+       ROUND(100.0 * SUM(international) / COUNT(*), 1) AS international_pct
+FROM v_route_detail
+GROUP BY distance_class
+ORDER BY MIN(distance_km);
+
+-- 37) İstanbul (IST) çıkışlı en uzun 5 rota
+SELECT destination, destination_city, destination_country, ROUND(distance_km) AS km
+FROM v_route_detail
+WHERE origin = 'IST'
+GROUP BY destination
+ORDER BY distance_km DESC
+LIMIT 5;
+
+-- 38) Mesafe grubuna göre gecikme: uzun uçuşlarda kalkış gecikmesi havada telafi ediliyor mu?
+SELECT CASE WHEN distance_km < 800  THEN '1) < 800 km'
+            WHEN distance_km < 1600 THEN '2) 800-1.600 km'
+            WHEN distance_km < 3200 THEN '3) 1.600-3.200 km'
+            ELSE '4) > 3.200 km' END AS distance_group,
+       COUNT(*) AS flights,
+       ROUND(AVG(dep_delay_min), 1) AS avg_dep_delay_min,
+       ROUND(AVG(arr_delay_min), 1) AS avg_arr_delay_min,
+       ROUND(AVG(arr_delay_min) - AVG(dep_delay_min), 1) AS made_up_min,
+       ROUND(100.0 * SUM(status = 'cancelled') / COUNT(*), 1) AS cancelled_pct
+FROM v_flight_detail
+GROUP BY distance_group
+ORDER BY distance_group;
+
+-- 39) Fırlatma üsleri: havalimanına en yakın ve en uzak üsler
+SELECT launch_site, country, iata_code, airport, ROUND(distance_km, 1) AS km
+FROM v_launch_site_airport
+ORDER BY distance_km
+LIMIT 5;
+
+SELECT launch_site, country, iata_code, airport, ROUND(distance_km) AS km
+FROM v_launch_site_airport
+ORDER BY distance_km DESC
+LIMIT 5;

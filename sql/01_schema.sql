@@ -56,6 +56,7 @@ CREATE TABLE route (
     operator_id     INTEGER NOT NULL REFERENCES operator(operator_id),
     origin_id       INTEGER NOT NULL REFERENCES airport(airport_id),
     destination_id  INTEGER NOT NULL REFERENCES airport(airport_id),
+    distance_km     REAL CHECK (distance_km >= 0),   -- büyük daire (haversine) mesafesi; build_db.py hesaplar
     CHECK (origin_id <> destination_id),
     UNIQUE (operator_id, origin_id, destination_id)
 );
@@ -100,7 +101,9 @@ CREATE TABLE launch_site (
     location       TEXT,          -- tam ad / yer
     country_id     INTEGER REFERENCES country(country_id),   -- üssü işleten devlet
     latitude       REAL CHECK (latitude  BETWEEN -90  AND 90),
-    longitude      REAL CHECK (longitude BETWEEN -180 AND 180)
+    longitude      REAL CHECK (longitude BETWEEN -180 AND 180),
+    nearest_airport_id INTEGER REFERENCES airport(airport_id),   -- en yakın IATA kodlu havalimanı (build_db.py hesaplar)
+    nearest_airport_km REAL
 );
 
 CREATE TABLE rocket (
