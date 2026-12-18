@@ -253,3 +253,35 @@ LEFT JOIN aircraft_type at ON at.aircraft_type_id = f.aircraft_type_id
 LEFT JOIN weather_observation w
        ON w.airport_id = r.origin_id
       AND w.observed_at = substr(f.scheduled_dep, 1, 13) || ':00';
+
+-- ====== Uzay-havacılık köprüsü ======
+
+-- Üssün çevresindeki sivil hava trafiği: 200 km içindeki havalimanı sayısı ve onlardan kalkan rota sayısı
+CREATE VIEW IF NOT EXISTS v_launch_site_airspace AS
+SELECT ls.launch_site_id,
+       ls.name AS launch_site,
+       c.name  AS country,
+       (SELECT COUNT(*) FROM launch l WHERE l.launch_site_id = ls.launch_site_id) AS launches,
+       COUNT(n.airport_id) AS airports_200km,
+       COALESCE(SUM((SELECT COUNT(*) FROM route r WHERE r.origin_id = n.airport_id)), 0) AS routes_200km,
+       MIN(n.distance_km) AS nearest_airport_km
+FROM launch_site ls
+LEFT JOIN country c ON c.country_id = ls.country_id
+LEFT JOIN launch_site_airport_near n ON n.launch_site_id = ls.launch_site_id
+GROUP BY ls.launch_site_id;
+
+-- Günlük özet: o gün New York çıkışlı uçuş performansı ve ABD doğu kıyısı fırlatması (boylam > -90: Florida, Wallops)
+CREATE VIEW IF NOT EXISTS v_daily_ops AS
+SELECT substr(f.scheduled_dep, 1, 10) AS day,
+       COUNT(*) AS flights,
+       ROUND(AVG((julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440), 2) AS avg_dep_delay_min,
+       ROUND(100.0 * AVG(CASE WHEN f.actual_dep IS NULL THEN NULL
+            WHEN (julianday(f.actual_dep) - julianday(f.scheduled_dep)) * 1440 > 15 THEN 1 ELSE 0 END), 2) AS delayed_15_pct,
+       ROUND(100.0 * SUM(f.actual_dep IS NULL) / COUNT(*), 2) AS cancelled_pct,
+       (SELECT COUNT(*) FROM launch l JOIN launch_site s ON s.launch_site_id = l.launch_site_id
+          JOIN country c ON c.country_id = s.country_id
+         WHERE l.launch_date = substr(f.scheduled_dep, 1, 10) AND c.name = 'United States' AND s.longitude > -90) AS us_east_launches,
+       (SELECT COUNT(*) FROM launch l WHERE l.launch_date = substr(f.scheduled_dep, 1, 10)) AS world_launches
+FROM flight f
+GROUP BY day;
+CREATE INDEX IF NOT EXISTS idx_launch_date ON launch(launch_date);

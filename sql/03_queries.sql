@@ -386,3 +386,31 @@ FROM v_flight_features
 WHERE delayed_15 IS NOT NULL
 GROUP BY congestion
 ORDER BY congestion;
+
+-- ======================= Uzay-havacılık köprüsü =======================
+
+-- 41) Sivil hava trafiğine en yakın fırlatma üsleri: 200 km içindeki havalimanı ve rota sayısı (en az 20 fırlatma)
+SELECT launch_site, country, launches, airports_200km, routes_200km, nearest_airport_km
+FROM v_launch_site_airspace
+WHERE launches >= 20
+ORDER BY routes_200km DESC, launches DESC
+LIMIT 12;
+
+-- 42) Üssün çevresindeki en büyük havalimanları: Florida kıyısı için 200 km içindeki havalimanları ve rota sayıları
+SELECT a.iata_code, a.name AS airport, n.distance_km,
+       (SELECT COUNT(*) FROM route r WHERE r.origin_id = a.airport_id) AS routes
+FROM launch_site_airport_near n
+JOIN airport a ON a.airport_id = n.airport_id
+WHERE n.launch_site_id = (SELECT launch_site_id FROM launch_site WHERE name = 'Canaveral')
+ORDER BY routes DESC
+LIMIT 8;
+
+-- 43) Fırlatma günü etkisi: ABD doğu kıyısında fırlatma olan ve olmayan günlerde New York çıkışlı uçuşlar
+SELECT year, launch_day, COUNT(*) AS days, ROUND(AVG(delayed_15_pct), 2) AS avg_delayed_15_pct,
+       ROUND(AVG(cancelled_pct), 2) AS avg_cancelled_pct
+FROM (SELECT substr(day, 1, 4) AS year,
+             CASE WHEN us_east_launches > 0 THEN 'fırlatma var' ELSE 'fırlatma yok' END AS launch_day,
+             delayed_15_pct, cancelled_pct
+      FROM v_daily_ops)
+GROUP BY year, launch_day
+ORDER BY year, launch_day;

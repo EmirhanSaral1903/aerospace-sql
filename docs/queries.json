@@ -1,0 +1,114 @@
+[
+ {
+  "title": "2) Roket bazında fırlatma sayısı ve başarı oranı",
+  "sql": "SELECT ro.name AS rocket,\n       COUNT(*) AS launches,\n       ROUND(100.0 * SUM(l.outcome = 'success') / COUNT(*), 1) AS success_pct\nFROM launch l\nJOIN rocket ro ON ro.rocket_id = l.rocket_id\nGROUP BY ro.rocket_id\nORDER BY launches DESC;"
+ },
+ {
+  "title": "3) Ülke bazında havalimanı sayısı ve fırlatma üssü sayısı (ortak boyut: country)",
+  "sql": "SELECT c.name AS country,\n       (SELECT COUNT(*) FROM airport a     WHERE a.country_id = c.country_id) AS airports,\n       (SELECT COUNT(*) FROM launch_site s WHERE s.country_id = c.country_id) AS launch_sites\nFROM country c\nORDER BY airports DESC, launch_sites DESC;"
+ },
+ {
+  "title": "4) Yıllara göre fırlatma sayısı ve önceki yıla göre değişim (window function)",
+  "sql": "WITH yearly AS (\n    SELECT strftime('%Y', launch_date) AS year, COUNT(*) AS launches\n    FROM launch\n    GROUP BY year\n)\nSELECT year,\n       launches,\n       launches - LAG(launches) OVER (ORDER BY year) AS change_vs_prev_year\nFROM yearly\nORDER BY year;"
+ },
+ {
+  "title": "5) İstanbul'dan en fazla 2 aktarmayla ulaşılabilen havalimanları (recursive CTE)",
+  "sql": "WITH RECURSIVE reach(airport_id, hops) AS (\n    SELECT airport_id, 0 FROM airport WHERE iata_code = 'IST'\n    UNION\n    SELECT r.destination_id, reach.hops + 1\n    FROM reach\n    JOIN route r ON r.origin_id = reach.airport_id\n    WHERE reach.hops < 3\n)\nSELECT a.iata_code, a.city, MIN(reach.hops) AS min_hops\nFROM reach\nJOIN airport a ON a.airport_id = reach.airport_id\nGROUP BY a.airport_id\nORDER BY min_hops, a.iata_code;"
+ },
+ {
+  "title": "6) En çok rotası olan 10 havalimanı (kalkış)",
+  "sql": "SELECT a.iata_code, a.name, c.name AS country, COUNT(*) AS routes_out\nFROM route r\nJOIN airport a ON a.airport_id = r.origin_id\nLEFT JOIN country c ON c.country_id = a.country_id\nGROUP BY a.airport_id\nORDER BY routes_out DESC\nLIMIT 10;"
+ },
+ {
+  "title": "7) Türkiye'den kalkan rotaların en yoğun havayolları",
+  "sql": "SELECT o.name AS airline, COUNT(*) AS routes\nFROM route r\nJOIN airport a  ON a.airport_id = r.origin_id\nJOIN country c  ON c.country_id = a.country_id AND c.iso_code = 'TR'\nJOIN operator o ON o.operator_id = r.operator_id\nGROUP BY o.operator_id\nORDER BY routes DESC\nLIMIT 10;"
+ },
+ {
+  "title": "8) Yıllara göre uydu fırlatma sayısı (son 10 yıl)",
+  "sql": "SELECT strftime('%Y', l.launch_date) AS year,\n       COUNT(DISTINCT l.launch_id) AS launches,\n       COUNT(s.satellite_id)       AS satellites\nFROM launch l\nLEFT JOIN satellite s ON s.launch_id = l.launch_id\nGROUP BY year\nORDER BY year DESC\nLIMIT 10;"
+ },
+ {
+  "title": "9) Yörünge sınıfına göre uydu dağılımı",
+  "sql": "SELECT orbit_class, COUNT(*) AS satellites\nFROM satellite\nGROUP BY orbit_class\nORDER BY satellites DESC;"
+ },
+ {
+  "title": "10) Uydu sayısına göre ilk 10 sahip/operatör",
+  "sql": "SELECT o.name AS owner_code, COUNT(*) AS satellites\nFROM satellite s\nJOIN operator o ON o.operator_id = s.operator_id\nWHERE o.type = 'company'\nGROUP BY o.operator_id\nORDER BY satellites DESC\nLIMIT 10;"
+ },
+ {
+  "title": "15) En çok geciken havayolları (15 dk+ gecikme oranına göre)",
+  "sql": "SELECT * FROM v_airline_delay_stats ORDER BY delayed_15_pct DESC LIMIT 5;"
+ },
+ {
+  "title": "16) Havayolu sayısı en fazla olan ülkeler ve fırlatma üsleri",
+  "sql": "SELECT * FROM v_country_profile ORDER BY airlines DESC LIMIT 10;"
+ },
+ {
+  "title": "17) En çok uydu taşıyan 5 fırlatma",
+  "sql": "SELECT launch_date, rocket, launch_site, satellites\nFROM v_launch_detail\nORDER BY satellites DESC\nLIMIT 5;"
+ },
+ {
+  "title": "18) Son 5 yılın uzay faaliyeti",
+  "sql": "SELECT * FROM v_yearly_space_activity ORDER BY year DESC LIMIT 5;"
+ },
+ {
+  "title": "26) Yıllık özet: uçuş sayısı, iptal/sapma oranı, ortalama gecikme",
+  "sql": "SELECT * FROM v_flight_year_summary ORDER BY year;"
+ },
+ {
+  "title": "29) En çok fırlatma yapılan 10 üs, ülke ve başarı oranı",
+  "sql": "SELECT name, country, launches, failures, success_pct, first_year, last_year\nFROM v_launch_site_stats\nORDER BY launches DESC\nLIMIT 10;"
+ },
+ {
+  "title": "30) En az 50 fırlatması olan roketlerde başarı oranı (en düşükten)",
+  "sql": "SELECT name, operator, launches, failures, success_pct, first_year, last_year\nFROM v_rocket_stats\nWHERE launches >= 50\nORDER BY success_pct\nLIMIT 10;"
+ },
+ {
+  "title": "31) En yüksek alçak yörünge (LEO) kapasiteli roketler ve kaç kez uçtukları",
+  "sql": "SELECT name, operator, leo_payload_kg, gto_payload_kg, launches\nFROM v_rocket_stats\nWHERE leo_payload_kg IS NOT NULL AND launches > 0\nORDER BY leo_payload_kg DESC\nLIMIT 10;"
+ },
+ {
+  "title": "32) Ülke bazında havacılık ve uzay yan yana: havalimanı, havayolu, fırlatma üssü ve toplam fırlatma",
+  "sql": "SELECT c.name AS country,\n       (SELECT COUNT(*) FROM airport a  WHERE a.country_id = c.country_id) AS airports,\n       (SELECT COUNT(*) FROM operator o WHERE o.country_id = c.country_id AND o.type = 'airline') AS airlines,\n       COUNT(DISTINCT ls.launch_site_id) AS launch_sites,\n       COUNT(l.launch_id)                AS launches\nFROM country c\nJOIN launch_site ls ON ls.country_id = c.country_id\nLEFT JOIN launch l  ON l.launch_site_id = ls.launch_site_id\nGROUP BY c.country_id\nORDER BY launches DESC\nLIMIT 10;"
+ },
+ {
+  "title": "33) Başarısız fırlatmaların on yıllara göre dağılımı",
+  "sql": "SELECT (CAST(strftime('%Y', launch_date) AS INTEGER) / 10) * 10 AS decade,\n       COUNT(*) AS launches,\n       SUM(outcome = 'failure') AS failures,\n       ROUND(100.0 * SUM(outcome = 'failure') / COUNT(*), 1) AS failure_pct\nFROM launch\nGROUP BY decade\nORDER BY decade;"
+ },
+ {
+  "title": "34) En uzun 10 rota",
+  "sql": "SELECT airline, origin_city, destination_city, ROUND(distance_km) AS km\nFROM v_route_detail\nORDER BY distance_km DESC\nLIMIT 10;"
+ },
+ {
+  "title": "35) Havayolu başına ortalama rota mesafesi ve uzun mesafe payı (en az 100 rotası olanlar)",
+  "sql": "SELECT airline, COUNT(*) AS routes, ROUND(AVG(distance_km)) AS avg_km,\n       ROUND(100.0 * SUM(distance_class = 'uzun') / COUNT(*), 1) AS long_haul_pct\nFROM v_route_detail\nGROUP BY airline\nHAVING routes >= 100\nORDER BY avg_km DESC\nLIMIT 10;"
+ },
+ {
+  "title": "36) Mesafe sınıfına göre rota sayısı ve uluslararası oran",
+  "sql": "SELECT distance_class, COUNT(*) AS routes,\n       ROUND(100.0 * SUM(international) / COUNT(*), 1) AS international_pct\nFROM v_route_detail\nGROUP BY distance_class\nORDER BY MIN(distance_km);"
+ },
+ {
+  "title": "37) İstanbul çıkışlı (şehir bazında: Atatürk, Sabiha Gökçen, yeni havalimanı) en uzun 5 rota",
+  "sql": "SELECT destination, destination_city, destination_country, ROUND(distance_km) AS km\nFROM v_route_detail\nWHERE origin_city = 'Istanbul'\nGROUP BY destination\nORDER BY distance_km DESC\nLIMIT 5;"
+ },
+ {
+  "title": "39) Fırlatma üsleri: havalimanına en yakın ve en uzak üsler",
+  "sql": "SELECT launch_site, country, iata_code, airport, ROUND(distance_km, 1) AS km\nFROM v_launch_site_airport\nORDER BY distance_km\nLIMIT 5;"
+ },
+ {
+  "title": "39) Fırlatma üsleri: havalimanına en yakın ve en uzak üsler",
+  "sql": "SELECT launch_site, country, iata_code, airport, ROUND(distance_km) AS km\nFROM v_launch_site_airport\nORDER BY distance_km DESC\nLIMIT 5;"
+ },
+ {
+  "title": "41) Sivil hava trafiğine en yakın fırlatma üsleri: 200 km içindeki havalimanı ve rota sayısı (en az 20 fırlatma)",
+  "sql": "SELECT launch_site, country, launches, airports_200km, routes_200km, nearest_airport_km\nFROM v_launch_site_airspace\nWHERE launches >= 20\nORDER BY routes_200km DESC, launches DESC\nLIMIT 12;"
+ },
+ {
+  "title": "42) Üssün çevresindeki en büyük havalimanları: Florida kıyısı için 200 km içindeki havalimanları ve rota sayıları",
+  "sql": "SELECT a.iata_code, a.name AS airport, n.distance_km,\n       (SELECT COUNT(*) FROM route r WHERE r.origin_id = a.airport_id) AS routes\nFROM launch_site_airport_near n\nJOIN airport a ON a.airport_id = n.airport_id\nWHERE n.launch_site_id = (SELECT launch_site_id FROM launch_site WHERE name = 'Canaveral')\nORDER BY routes DESC\nLIMIT 8;"
+ },
+ {
+  "title": "43) Fırlatma günü etkisi: ABD doğu kıyısında fırlatma olan ve olmayan günlerde New York çıkışlı uçuşlar",
+  "sql": "SELECT year, launch_day, COUNT(*) AS days, ROUND(AVG(delayed_15_pct), 2) AS avg_delayed_15_pct,\n       ROUND(AVG(cancelled_pct), 2) AS avg_cancelled_pct\nFROM (SELECT substr(day, 1, 4) AS year,\n             CASE WHEN us_east_launches > 0 THEN 'fırlatma var' ELSE 'fırlatma yok' END AS launch_day,\n             delayed_15_pct, cancelled_pct\n      FROM v_daily_ops)\nGROUP BY year, launch_day\nORDER BY year, launch_day;"
+ }
+]

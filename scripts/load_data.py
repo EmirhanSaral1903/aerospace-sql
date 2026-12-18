@@ -465,6 +465,9 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
 
 
+NEAR_AIRPORT_KM = 200   # fırlatma üssü çevresi (hava sahası köprüsü için)
+
+
 def compute_distances(conn):
     """route.distance_km ve launch_site.nearest_airport_* alanlarını hesaplar (veri yüklendikten sonra)."""
     rows = conn.execute(
@@ -489,6 +492,9 @@ def compute_distances(conn):
         conn.execute("UPDATE launch_site SET nearest_airport_id = ?, nearest_airport_km = ? WHERE launch_site_id = ?",
                      (aid, round(km, 1), sid))
         updated += 1
+        near = [(sid, a, round(d, 1)) for a, alat, alon in airports
+                if (d := haversine_km(lat, lon, alat, alon)) <= NEAR_AIRPORT_KM]
+        conn.executemany("INSERT OR REPLACE INTO launch_site_airport_near VALUES (?, ?, ?)", near)
     print(f"  mesafe: {len(rows)} rota ({bad} tanesi imkânsız uzunlukta, NULL bırakıldı), "
           f"{updated} fırlatma üssü için en yakın havalimanı")
 

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aerospace-sql: tarayıcıda SQL</title>
+<style>
+  :root { --bg:#fff; --ink:#191919; --ink2:#666; --line:#e7e7e7; --accent:#257de0; --panel:#f7f7f8; --err:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181d; --ink:#ececec; --ink2:#9aa0a6; --line:#2e3238; --accent:#5aa2f0; --panel:#1e2128; --err:#ff7b6b; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 28px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { color: var(--ink2); margin: 0 0 18px; }
+  a { color: var(--accent); }
+  .layout { display:grid; grid-template-columns: 240px 1fr; gap:20px; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  aside { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; max-height:560px; overflow:auto; font-size:13px; }
+  aside h2 { font-size:13px; margin:0 0 8px; color:var(--ink2); text-transform:uppercase; letter-spacing:.04em; }
+  aside details { margin-bottom:4px; }
+  aside summary { cursor:pointer; font-weight:600; }
+  aside .cols { color:var(--ink2); padding-left:14px; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+  select, textarea, button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+  select { width:100%; padding:7px 8px; margin-bottom:10px; }
+  textarea { width:100%; height:190px; padding:10px; font-family:ui-monospace,Consolas,monospace; font-size:13px; resize:vertical; tab-size:2; }
+  .bar { display:flex; gap:10px; align-items:center; margin:10px 0 14px; }
+  button { padding:7px 16px; cursor:pointer; background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  #status { color:var(--ink2); font-size:13px; }
+  #status.err { color:var(--err); white-space:pre-wrap; }
+  .wrap { overflow:auto; max-height:480px; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:5px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { position:sticky; top:0; background:var(--panel); }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  footer { color:var(--ink2); font-size:13px; padding:24px 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>aerospace-sql: tarayıcıda SQL</h1>
+  <p class="sub">Havacılık ve uzay verisi (OpenFlights, Celestrak, McDowell GCAT) üzerinde sorgu çalıştırın. Her şey tarayıcınızda çalışır (SQLite → WebAssembly); sunucuya sorgu gitmez.
+  Kaynak kod: <a href="https://github.com/EmirhanSaral1903/aerospace-sql">GitHub</a>.</p>
+</header>
+<main>
+  <div class="layout">
+    <aside><h2>Tablolar ve view'lar</h2><div id="schema">Yükleniyor…</div></aside>
+    <section>
+      <select id="examples" aria-label="Örnek sorgu"><option>Örnek sorgu seçin…</option></select>
+      <textarea id="sql" spellcheck="false" aria-label="SQL sorgusu">SELECT launch_site, country, launches, airports_200km, routes_200km
+FROM v_launch_site_airspace
+WHERE launches >= 20
+ORDER BY routes_200km DESC
+LIMIT 10;</textarea>
+      <div class="bar"><button id="run" disabled>Çalıştır</button><span id="status">Veritabanı yükleniyor…</span></div>
+      <div class="wrap"><table id="out"></table></div>
+    </section>
+  </div>
+  <footer>Bu sürüm küçültülmüştür: uçuş satırları yerine günlük/havayolu özetleri vardır. Tam veritabanı için depoyu klonlayıp <code>python scripts/build_db.py</code> çalıştırın.
+  Çalıştırma kısayolu: Ctrl+Enter. Sonuçlar ilk 500 satırla sınırlıdır.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
+let db;
+
+function setStatus(msg, err) { $("status").textContent = msg; $("status").className = err ? "err" : ""; }
+
+function renderSchema() {
+  const root = $("schema"); root.textContent = "";
+  const objs = db.exec("SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, name")[0].values;
+  for (const [name, type] of objs) {
+    const d = document.createElement("details"), s = document.createElement("summary");
+    s.textContent = name + (type === "view" ? " (view)" : "");
+    const cols = document.createElement("div"); cols.className = "cols";
+    cols.textContent = db.exec(`PRAGMA table_info("${name}")`)[0].values.map(r => r[1]).join("\n");
+    cols.style.whiteSpace = "pre";
+    d.append(s, cols); root.append(d);
+  }
+}
+
+function render(res) {
+  const t = $("out"); t.textContent = "";
+  if (!res.length) { setStatus("Sorgu çalıştı, satır dönmedi."); return; }
+  const { columns, values } = res[0];
+  const head = t.createTHead().insertRow();
+  columns.forEach(c => { const th = document.createElement("th"); th.textContent = c; head.append(th); });
+  const body = t.createTBody();
+  values.slice(0, 500).forEach(row => {
+    const tr = body.insertRow();
+    row.forEach(v => { const td = tr.insertCell();
+      if (typeof v === "number") { td.className = "num"; td.textContent = Number.isInteger(v) ? String(v) : fmt.format(v); }
+      else td.textContent = v === null ? "NULL" : v; });
+  });
+  setStatus(`${values.length} satır` + (values.length > 500 ? " (ilk 500 gösteriliyor)" : ""));
+}
+
+function run() {
+  const t0 = performance.now();
+  try { const res = db.exec($("sql").value); render(res); $("status").textContent += `, ${Math.round(performance.now() - t0)} ms`; }
+  catch (e) { $("out").textContent = ""; setStatus(e.message, true); }
+}
+
+async function init() {
+  const SQL = await initSqlJs({ locateFile: f => `https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/${f}` });
+  const [buf, queries] = await Promise.all([
+    fetch("aerospace-lite.db").then(r => r.arrayBuffer()),
+    fetch("queries.json").then(r => r.json()),
+  ]);
+  db = new SQL.Database(new Uint8Array(buf));
+  renderSchema();
+  const sel = $("examples");
+  queries.forEach((q, i) => { const o = document.createElement("option"); o.value = i; o.textContent = q.title; sel.append(o); });
+  sel.onchange = () => { if (sel.value in queries) { $("sql").value = queries[sel.value].sql; run(); } };
+  $("run").disabled = false; $("run").onclick = run;
+  $("sql").addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") run(); });
+  run();
+}
+init().catch(e => setStatus("Yüklenemedi: " + e.message, true));
+</script>
+</body>
+</html>

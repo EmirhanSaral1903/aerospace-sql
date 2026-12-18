@@ -4,8 +4,9 @@
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)
+[![Canlı demo](https://img.shields.io/badge/demo-tarayıcıda%20SQL-257de0.svg)](https://emirhansaral1903.github.io/aerospace-sql/)
 
-Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL projesi: 7,7 bin havalimanı, 67 bin rota, 772 bin uçuş, 7,5 bin fırlatma ve 28,6 bin uydu; 13 tablo, 13 view, 8 trigger ve 40 analiz sorgusu.
+Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL projesi: 7,7 bin havalimanı, 67 bin rota, 772 bin uçuş, 7,5 bin fırlatma ve 28,6 bin uydu; 14 tablo, 15 view, 8 trigger ve 44 analiz sorgusu. **[Tarayıcıda deneyin](https://emirhansaral1903.github.io/aerospace-sql/)**: kurulum yok, sorgular sizin tarayıcınızda çalışır.
 
 ## Öne çıkanlar
 
@@ -47,8 +48,10 @@ aerospace-sql/
 │   ├── build_db.py        # veritabanını sıfırdan kurar
 │   ├── test_triggers.py   # trigger testleri (veriyi değiştirmez)
 │   ├── run_queries.py     # 03_queries.sql'deki her sorguyu çalıştırır (hata denetimi)
+│   ├── build_web_db.py    # docs/ sayfası için küçültülmüş veritabanı üretir
 │   ├── make_report.py     # grafik (SVG) ve rapor üretir
 │   └── predict_delay.py   # gecikme tahmini (scikit-learn, isteğe bağlı)
+├── docs/                  # tarayıcıda SQL sayfası (GitHub Pages): index.html, aerospace-lite.db, queries.json
 ├── reports/               # üretilen raporlar (REPORT.md, PREDICTION.md) ve grafikler
 └── README.md
 ```
@@ -84,6 +87,24 @@ Ardından `aerospace.db` dosyasını herhangi bir SQLite aracıyla (DB Browser f
 python scripts/make_report.py
 ```
 
+## Uzay-havacılık köprüsü
+
+İki alanı bağlayan tablo ve view'lar: `launch_site_airport_near` (her üssün 200 km çevresindeki havalimanları), `v_launch_site_airspace` (çevredeki havalimanı ve rota sayısı), `v_daily_ops` (günlük New York çıkışlı uçuş performansı ile fırlatma sayıları). Sorgu 41-43:
+
+- Sivil hava trafiğine en yakın üsler Wallops (26 havalimanı, 435 rota, 12 km) ve Canaveral/Kennedy (22-23 havalimanı, 297 rota). Canaveral'a en yakın büyük havalimanı Orlando'dur (75 km, 237 rota).
+- ABD doğu kıyısında fırlatma olan günlerle olmayan günlerde New York çıkışlı uçuşların gecikme oranı hemen aynı (2013: %22,3 / %21,8, 2023: %21,0 / %21,8). Yani bu veride fırlatmaların NYC gecikmelerine ölçülebilir bir etkisi yok; bu beklenen bir sonuç, hava sahası kısıtlamaları üssün çevresinde yereldir.
+
+## Tarayıcıda SQL
+
+`docs/` klasörü, SQLite'ı WebAssembly ile ([sql.js](https://sql.js.org)) tarayıcıda çalıştıran statik bir sayfadır: [emirhansaral1903.github.io/aerospace-sql](https://emirhansaral1903.github.io/aerospace-sql/). Şema gezgini, örnek sorgular (`03_queries.sql`'den lite sürümde çalışan 28 tanesi) ve serbest SQL alanı vardır. Küçültülmüş veritabanı (~9 MB) uçuş satırları yerine günlük ve havayolu özetlerini içerir. Yenilemek için:
+
+```powershell
+python scripts/build_db.py
+python scripts/build_web_db.py
+```
+
+Yerelde denemek için: `python -m http.server --directory docs`
+
 ## Gecikme tahmini
 
 [`reports/PREDICTION.md`](reports/PREDICTION.md): `v_flight_features` view'ından kalkış gecikmesinin 15 dakikayı aşıp aşmayacağını tahmin eden gradient boosting modeli. 2013 ile eğitip 2023'te test etmek ROC-AUC 0,66 verir (yalnızca saate bakan referans: 0,64); 2023 içinde rastgele bölmede 0,76. Aradaki fark hem 10 yıllık kaymadan hem de rastgele bölmede aynı günün uçuşlarının eğitim ve testte birlikte bulunmasından gelir (ayrıntı raporda). Yeniden üretmek için:
@@ -109,6 +130,8 @@ python scripts/predict_delay.py
 | `v_country_profile` | ülke başına havalimanı, havayolu ve fırlatma üssü sayısı |
 | `v_route_detail` | rota başına havayolu, kalkış/varış (şehir, ülke), mesafe, mesafe sınıfı (kısa/orta/uzun) ve uluslararası mı |
 | `v_launch_site_airport` | fırlatma üssü ve en yakın IATA kodlu havalimanı (km) |
+| `v_launch_site_airspace` | üs çevresinde (200 km) havalimanı ve rota sayısı |
+| `v_daily_ops` | günlük uçuş performansı ve fırlatma sayısı |
 | `v_launch_site_stats` | üs başına ülke, fırlatma, başarısızlık ve başarı oranı |
 | `v_rocket_stats` | roket başına kurum, LEO/GTO kapasitesi, fırlatma, başarı oranı ve ilk/son yıl |
 
@@ -178,6 +201,8 @@ Notlar:
 - [x] Rota mesafesi analizi: büyük daire mesafesi, mesafe-gecikme ilişkisi, üs-havalimanı mesafesi (sorgu 34-39)
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
 - [ ] Fırlatma başarı oranı analizi
+- [x] Uzay-havacılık köprüsü: üs çevresi hava trafiği, fırlatma günü etkisi (sorgu 41-43)
+- [x] Tarayıcıda SQL sayfası (`docs/`, GitHub Pages)
 - [x] Gecikme tahmini (`v_flight_features`, `scripts/predict_delay.py`, sorgu 40)
 - [x] View ve index'ler (`04_views_indexes.sql`)
 - [x] Trigger'lar (`05_triggers.sql`, testler: `scripts/test_triggers.py`)

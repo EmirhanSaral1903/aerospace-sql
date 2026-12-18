@@ -106,6 +106,14 @@ CREATE TABLE launch_site (
     nearest_airport_km REAL
 );
 
+-- Üssün 200 km çevresindeki IATA kodlu havalimanları (build_db.py hesaplar): fırlatma ve sivil hava trafiği köprüsü
+CREATE TABLE launch_site_airport_near (
+    launch_site_id INTEGER NOT NULL REFERENCES launch_site(launch_site_id),
+    airport_id     INTEGER NOT NULL REFERENCES airport(airport_id),
+    distance_km    REAL NOT NULL,
+    PRIMARY KEY (launch_site_id, airport_id)
+);
+
 CREATE TABLE rocket (
     rocket_id        INTEGER PRIMARY KEY,
     name             TEXT NOT NULL UNIQUE,
