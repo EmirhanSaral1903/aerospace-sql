@@ -6,7 +6,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57.svg)
 [![Canlı demo](https://img.shields.io/badge/demo-tarayıcıda%20SQL-257de0.svg)](https://emirhansaral1903.github.io/aerospace-sql/)
 
-Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL projesi: 7,7 bin havalimanı, 67 bin rota, 772 bin uçuş, 7,5 bin fırlatma ve 28,6 bin uydu; 14 tablo, 15 view, 8 trigger ve 44 analiz sorgusu. **[Tarayıcıda deneyin](https://emirhansaral1903.github.io/aerospace-sql/)**: kurulum yok, sorgular sizin tarayıcınızda çalışır.
+Havacılık ve uzay verisini tek bir ilişkisel veritabanında birleştiren SQL projesi: 7,7 bin havalimanı, 67 bin rota, 772 bin uçuş, 7,5 bin fırlatma ve 28,6 bin uydu; 14 tablo, 16 view, 8 trigger ve 47 analiz sorgusu. **[Tarayıcıda deneyin](https://emirhansaral1903.github.io/aerospace-sql/)**: kurulum yok, sorgular sizin tarayıcınızda çalışır.
 
 ## Öne çıkanlar
 
@@ -87,6 +87,16 @@ Ardından `aerospace.db` dosyasını herhangi bir SQLite aracıyla (DB Browser f
 python scripts/make_report.py
 ```
 
+## Fırlatma başarı oranı
+
+Sorgu 44-46, sonucu bilinen fırlatmalar üzerinden:
+
+- Bir roketin ilk 3 uçuşunda başarı oranı %81,9; 4-10. uçuşlarda %90,5; 11-50. uçuşlarda %94,3; 51. uçuştan sonra %97,6.
+- Genel oran 1950'lerde %42,6 iken 1970'lerden beri %94-96 aralığında.
+- İlk uçuş riski bugün de sürüyor: 2020'lerde ilk 3 uçuşta %76,5, sonrasında %98,2. 1950'lerde ise iki grup arasında belirgin fark yoktu.
+
+Dikkat: olgunluk farkının bir kısmı hayatta kalma yanlılığıdır, çünkü sık başarısız olan roketler 50 uçuşa ulaşamaz. Ayrıca veride her roket varyantı ayrı sayılır, yani "ilk uçuş" köklü bir ailenin yeni varyantı da olabilir.
+
 ## Uzay-havacılık köprüsü
 
 İki alanı bağlayan tablo ve view'lar: `launch_site_airport_near` (her üssün 200 km çevresindeki havalimanları), `v_launch_site_airspace` (çevredeki havalimanı ve rota sayısı), `v_daily_ops` (günlük New York çıkışlı uçuş performansı ile fırlatma sayıları). Sorgu 41-43:
@@ -96,7 +106,7 @@ python scripts/make_report.py
 
 ## Tarayıcıda SQL
 
-`docs/` klasörü, SQLite'ı WebAssembly ile ([sql.js](https://sql.js.org)) tarayıcıda çalıştıran statik bir sayfadır: [emirhansaral1903.github.io/aerospace-sql](https://emirhansaral1903.github.io/aerospace-sql/). Şema gezgini, örnek sorgular (`03_queries.sql`'den lite sürümde çalışan 28 tanesi) ve serbest SQL alanı vardır. Küçültülmüş veritabanı (~9 MB) uçuş satırları yerine günlük ve havayolu özetlerini içerir. Yenilemek için:
+`docs/` klasörü, SQLite'ı WebAssembly ile ([sql.js](https://sql.js.org)) tarayıcıda çalıştıran statik bir sayfadır: [emirhansaral1903.github.io/aerospace-sql](https://emirhansaral1903.github.io/aerospace-sql/). Şema gezgini, örnek sorgular (`03_queries.sql`'den lite sürümde çalışan 31 tanesi) ve serbest SQL alanı vardır. Küçültülmüş veritabanı (~9 MB) uçuş satırları yerine günlük ve havayolu özetlerini içerir. Yenilemek için:
 
 ```powershell
 python scripts/build_db.py
@@ -200,7 +210,7 @@ Notlar:
 - [x] Uzay verisini tamamla: üs ad/ülke/koordinat, başarısız fırlatmalar, roket kapasitesi (sorgu 29-33)
 - [x] Rota mesafesi analizi: büyük daire mesafesi, mesafe-gecikme ilişkisi, üs-havalimanı mesafesi (sorgu 34-39)
 - [x] Uçuş verisi (`flight`) ve gecikme analizi (sorgu 11-14)
-- [ ] Fırlatma başarı oranı analizi
+- [x] Fırlatma başarı oranı analizi: roket olgunluğu ve on yıllar (sorgu 44-46)
 - [x] Uzay-havacılık köprüsü: üs çevresi hava trafiği, fırlatma günü etkisi (sorgu 41-43)
 - [x] Tarayıcıda SQL sayfası (`docs/`, GitHub Pages)
 - [x] Gecikme tahmini (`v_flight_features`, `scripts/predict_delay.py`, sorgu 40)

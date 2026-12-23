@@ -110,5 +110,17 @@
  {
   "title": "43) Fırlatma günü etkisi: ABD doğu kıyısında fırlatma olan ve olmayan günlerde New York çıkışlı uçuşlar",
   "sql": "SELECT year, launch_day, COUNT(*) AS days, ROUND(AVG(delayed_15_pct), 2) AS avg_delayed_15_pct,\n       ROUND(AVG(cancelled_pct), 2) AS avg_cancelled_pct\nFROM (SELECT substr(day, 1, 4) AS year,\n             CASE WHEN us_east_launches > 0 THEN 'fırlatma var' ELSE 'fırlatma yok' END AS launch_day,\n             delayed_15_pct, cancelled_pct\n      FROM v_daily_ops)\nGROUP BY year, launch_day\nORDER BY year, launch_day;"
+ },
+ {
+  "title": "44) Roket olgunluğu: bir roketin ilk uçuşları sonrakilerden daha mı riskli?",
+  "sql": "WITH ordered AS (\n    SELECT outcome,\n           ROW_NUMBER() OVER (PARTITION BY rocket_id ORDER BY launch_date, launch_id) AS flight_no\n    FROM launch\n    WHERE rocket_id IS NOT NULL AND outcome <> 'unknown'\n)\nSELECT CASE WHEN flight_no <= 3 THEN '1) 1-3. uçuş'\n            WHEN flight_no <= 10 THEN '2) 4-10. uçuş'\n            WHEN flight_no <= 50 THEN '3) 11-50. uçuş'\n            ELSE '4) 51. ve sonrası' END AS maturity,\n       COUNT(*) AS launches,\n       SUM(outcome = 'failure') AS failures,\n       ROUND(100.0 * SUM(outcome = 'success') / COUNT(*), 1) AS success_pct\nFROM ordered\nGROUP BY maturity\nORDER BY maturity;"
+ },
+ {
+  "title": "45) On yıllara göre başarı oranı",
+  "sql": "SELECT CAST(strftime('%Y', launch_date) AS INTEGER) / 10 * 10 AS decade,\n       COUNT(*) AS launches,\n       SUM(outcome = 'failure') AS failures,\n       ROUND(100.0 * SUM(outcome = 'success') / COUNT(*), 1) AS success_pct\nFROM launch\nWHERE outcome <> 'unknown'\nGROUP BY decade\nORDER BY decade;"
+ },
+ {
+  "title": "46) Olgunluk etkisi dönemden bağımsız mı? On yıl içinde ilk 3 uçuş ile sonraki uçuşların başarı oranı",
+  "sql": "WITH ordered AS (\n    SELECT launch_date, outcome,\n           ROW_NUMBER() OVER (PARTITION BY rocket_id ORDER BY launch_date, launch_id) AS flight_no\n    FROM launch\n    WHERE rocket_id IS NOT NULL AND outcome <> 'unknown'\n)\nSELECT CAST(strftime('%Y', launch_date) AS INTEGER) / 10 * 10 AS decade,\n       SUM(flight_no <= 3) AS early_launches,\n       ROUND(100.0 * AVG(CASE WHEN flight_no <= 3 THEN outcome = 'success' END), 1) AS early_success_pct,\n       SUM(flight_no > 3) AS later_launches,\n       ROUND(100.0 * AVG(CASE WHEN flight_no > 3 THEN outcome = 'success' END), 1) AS later_success_pct\nFROM ordered\nGROUP BY decade\nORDER BY decade;"
  }
 ]

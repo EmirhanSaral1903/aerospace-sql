@@ -414,3 +414,50 @@ FROM (SELECT substr(day, 1, 4) AS year,
       FROM v_daily_ops)
 GROUP BY year, launch_day
 ORDER BY year, launch_day;
+
+-- ======================= Fırlatma başarı oranı analizi =======================
+-- Oranlar sonucu bilinen fırlatmalar üzerinden hesaplanır ('unknown' hariç).
+
+-- 44) Roket olgunluğu: bir roketin ilk uçuşları sonrakilerden daha mı riskli?
+WITH ordered AS (
+    SELECT outcome,
+           ROW_NUMBER() OVER (PARTITION BY rocket_id ORDER BY launch_date, launch_id) AS flight_no
+    FROM launch
+    WHERE rocket_id IS NOT NULL AND outcome <> 'unknown'
+)
+SELECT CASE WHEN flight_no <= 3 THEN '1) 1-3. uçuş'
+            WHEN flight_no <= 10 THEN '2) 4-10. uçuş'
+            WHEN flight_no <= 50 THEN '3) 11-50. uçuş'
+            ELSE '4) 51. ve sonrası' END AS maturity,
+       COUNT(*) AS launches,
+       SUM(outcome = 'failure') AS failures,
+       ROUND(100.0 * SUM(outcome = 'success') / COUNT(*), 1) AS success_pct
+FROM ordered
+GROUP BY maturity
+ORDER BY maturity;
+
+-- 45) On yıllara göre başarı oranı
+SELECT CAST(strftime('%Y', launch_date) AS INTEGER) / 10 * 10 AS decade,
+       COUNT(*) AS launches,
+       SUM(outcome = 'failure') AS failures,
+       ROUND(100.0 * SUM(outcome = 'success') / COUNT(*), 1) AS success_pct
+FROM launch
+WHERE outcome <> 'unknown'
+GROUP BY decade
+ORDER BY decade;
+
+-- 46) Olgunluk etkisi dönemden bağımsız mı? On yıl içinde ilk 3 uçuş ile sonraki uçuşların başarı oranı
+WITH ordered AS (
+    SELECT launch_date, outcome,
+           ROW_NUMBER() OVER (PARTITION BY rocket_id ORDER BY launch_date, launch_id) AS flight_no
+    FROM launch
+    WHERE rocket_id IS NOT NULL AND outcome <> 'unknown'
+)
+SELECT CAST(strftime('%Y', launch_date) AS INTEGER) / 10 * 10 AS decade,
+       SUM(flight_no <= 3) AS early_launches,
+       ROUND(100.0 * AVG(CASE WHEN flight_no <= 3 THEN outcome = 'success' END), 1) AS early_success_pct,
+       SUM(flight_no > 3) AS later_launches,
+       ROUND(100.0 * AVG(CASE WHEN flight_no > 3 THEN outcome = 'success' END), 1) AS later_success_pct
+FROM ordered
+GROUP BY decade
+ORDER BY decade;
